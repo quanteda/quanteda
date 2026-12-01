@@ -16,7 +16,7 @@ TokensPtr cpp_as_xptr(const List text_,
 
     Texts texts = Rcpp::as<Texts>(text_);
     Types types = Rcpp::as<Types>(types_);
-    TokensObj *ptr = new TokensObj(texts, types, true);
+    TokensObj *ptr = new TokensObj(std::move(texts), std::move(types), true);
     return TokensPtr(ptr, true);
 }
 
@@ -66,7 +66,7 @@ TokensPtr cpp_subset(TokensPtr xptr, IntegerVector index_) {
         }
         texts[i] = xptr->texts[index[i] - 1];
     }
-    TokensObj *ptr_new = new TokensObj(texts, xptr->types, xptr->recompiled);
+    TokensObj *ptr_new = new TokensObj(std::move(texts), xptr->types, xptr->recompiled);
     return TokensPtr(ptr_new, true);
 }
 
@@ -166,11 +166,10 @@ TokensPtr cpp_recompile(TokensPtr xptr, bool force = false) {
 /***R
 require(quanteda)
 toks <- tokens(c("b c b a,", "a b a d."), remove_punct = FALSE, padding = TRUE)
-xtoks <- as.tokens_xptr(toks)
-cpp_as_list(xtoks)
-cpp_get_types(xtoks)
-cpp_get_types(cpp_subset(xtoks, 1))
-cpp_get_types(cpp_subset(xtoks, 2))
-cpp_get_types(cpp_subset(xtoks, 1))
-cpp_get_types(cpp_subset(xtoks, 2))
+toks <- tokens(data_corpus_inaugural)
+microbenchmark::microbenchmark(
+    cpp_as_xptr(toks, types(toks)),
+    cpp_as_xptr0(toks, types(toks))
+)
+
 */
