@@ -209,7 +209,7 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
             j++;
         }
     }
-    TokensObj *ptr_new = new TokensObj(texts_new, xptr->types, xptr->recompiled);
+    TokensObj *ptr_new = new TokensObj(std::move(texts_new), xptr->types, xptr->recompiled);
     TokensPtr xptr_new = TokensPtr(ptr_new, true);
     
     xptr_new.attr("matches") = encode(matches);
