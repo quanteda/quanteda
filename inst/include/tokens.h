@@ -17,7 +17,7 @@ class TokensObj {
         
         TokensObj(Texts texts_, Types types_, 
                   bool recompiled_ = false, bool padded_ = false): 
-                  texts(texts_), types(types_), 
+                  texts(std::move(texts_)), types(std::move(types_)), 
                   recompiled(recompiled_), padded(padded_) {}
         
         // variables
