@@ -147,19 +147,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// cpp_tokens_combine0
-TokensPtr cpp_tokens_combine0(TokensPtr xptr1, TokensPtr xptr2, const int thread);
-RcppExport SEXP _quanteda_cpp_tokens_combine0(SEXP xptr1SEXP, SEXP xptr2SEXP, SEXP threadSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< TokensPtr >::type xptr1(xptr1SEXP);
-    Rcpp::traits::input_parameter< TokensPtr >::type xptr2(xptr2SEXP);
-    Rcpp::traits::input_parameter< const int >::type thread(threadSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_tokens_combine0(xptr1, xptr2, thread));
-    return rcpp_result_gen;
-END_RCPP
-}
 // cpp_tokens_compound
 TokensPtr cpp_tokens_compound(TokensPtr xptr, const List& compounds_, const String& delim_, const bool& join, const bool& keep, int window_left, int window_right, const LogicalVector bypass_, const int thread);
 RcppExport SEXP _quanteda_cpp_tokens_compound(SEXP xptrSEXP, SEXP compounds_SEXP, SEXP delim_SEXP, SEXP joinSEXP, SEXP keepSEXP, SEXP window_leftSEXP, SEXP window_rightSEXP, SEXP bypass_SEXP, SEXP threadSEXP) {
@@ -587,7 +574,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_quanteda_cpp_serialize_add", (DL_FUNC) &_quanteda_cpp_serialize_add, 3},
     {"_quanteda_cpp_tokens_chunk", (DL_FUNC) &_quanteda_cpp_tokens_chunk, 4},
     {"_quanteda_cpp_tokens_combine", (DL_FUNC) &_quanteda_cpp_tokens_combine, 3},
-    {"_quanteda_cpp_tokens_combine0", (DL_FUNC) &_quanteda_cpp_tokens_combine0, 3},
     {"_quanteda_cpp_tokens_compound", (DL_FUNC) &_quanteda_cpp_tokens_compound, 9},
     {"_quanteda_cpp_tokens_group", (DL_FUNC) &_quanteda_cpp_tokens_group, 3},
     {"_quanteda_cpp_tokens_lookup", (DL_FUNC) &_quanteda_cpp_tokens_lookup, 8},
