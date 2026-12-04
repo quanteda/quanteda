@@ -113,7 +113,10 @@ dfm_trim.dfm <- function(x,
     attrs <- attributes(x)
     
     if (!nfeat(x) || !ndoc(x)) return(x)
-
+    if (is.null(min_termfreq) && is.null(max_termfreq) && 
+        is.null(min_docfreq) && is.null(max_docfreq) &&
+        is.null(max_n) && is.null(NULL)) return(x)
+    
     # warning if already fractional
     if ((!is.null(min_termfreq) || !is.null(max_termfreq)) &&
         field_object(attrs, "weight_tf")$scheme != "count" || 
