@@ -2,7 +2,7 @@
 #'
 #' Extensions of base R functions for tokens objects.
 #' @name tokens-class
-#' @param x a tokens object
+#' @param x a [tokens] object
 #' @keywords internal tokens
 NULL
 
@@ -35,7 +35,9 @@ as.character.tokens <- function(x, use.names = FALSE, ...) {
 #'   tokens, `FALSE` otherwise.
 is.tokens <- function(x) "tokens" %in% class(x)
 
-#' @rdname as.tokens
+#' Coerce a tokens object to a matrix or tensor
+#' 
+#' @param x a [tokens] object
 #' @param length optional integer specifying the maximum length (number of
 #'   positions) for the tensor. If `NULL` (default), the length is
 #'   inferred from the maximum token position across all documents.
@@ -58,7 +60,7 @@ as.tensor <- function(x, ...) {
     UseMethod("as.tensor")
 }
 
-#' @rdname as.tokens
+#' @rdname as.tensor
 #' @method as.tensor tokens
 #' @export
 as.tensor.tokens <- function(x, length = NULL, extract = NULL, ...) {
@@ -72,7 +74,7 @@ as.tensor.tokens <- function(x, length = NULL, extract = NULL, ...) {
     torch::torch_tensor(result + 1L, ...)
 }
 
-#' @rdname as.tokens
+#' @rdname as.tensor
 #' @param drop if `TRUE` returns a vector instead of a matrix with only one row.
 #' @method as.matrix tokens
 #' @export
