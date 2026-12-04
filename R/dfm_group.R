@@ -72,7 +72,7 @@ dfm_group.dfm <- function(x, groups = docid(x), fill = FALSE, force = FALSE,
         stop("groups must have length ndoc(x)", call. = FALSE)
 
     # remove NA groups
-    x <- dfm_subset(x, !is.na(groups))
+    x <- dfm_subset(x, !is.na(groups), verbose = FALSE)
     attrs <- attributes(x)
     groups <- groups[!is.na(groups)]
     

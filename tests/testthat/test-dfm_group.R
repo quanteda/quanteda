@@ -413,11 +413,14 @@ test_that("tokens_group drop document for NA", {
 
 test_that("dfm_group() verbose messages work", {
     corp <- corpus(c("a a b", "a b c c", "a c d d", "a c c d", "c c b d"),
-                   docvars = data.frame(grp = c("grp1", "grp1", "grp2", "grp2", "grp3")))
+                   docvars = data.frame(grp = c("grp1", "grp1", "grp2", NA, "grp3")))
     dfmat <- dfm(tokens(corp))
     
     expect_message(
         dfm_group(dfmat, groups = grp, verbose = TRUE),
         "Returning .* documents x .* features \\(.* occurrences, .* sparsity\\) from dfm_group\\(\\)"
+    )
+    expect_silent(
+        dfm_group(dfmat, groups = grp, verbose = FALSE)
     )
 })
