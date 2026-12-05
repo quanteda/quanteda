@@ -195,7 +195,7 @@ test_that("as.dfm takes concatenator", {
     expect_identical(
         dimnames(as.dfm(mt)),
         list(docs = c("doc1", "doc2", "doc3"), 
-             features = c("a", "b", "a b"))
+             features = c("a", "b", "a_b"))
     )
     expect_equal(
         concat(as.dfm(mt)),
@@ -215,7 +215,7 @@ test_that("as.dfm takes concatenator", {
     expect_identical(
         dimnames(as.dfm(df)),
         list(docs = c("doc1", "doc2", "doc3"), 
-             features = c("a", "b", "a b"))
+             features = c("a", "b", "a_b"))
     )
     expect_equal(
         concat(as.dfm(df)),
@@ -235,7 +235,7 @@ test_that("as.dfm takes concatenator", {
     expect_identical(
         dimnames(as.dfm(mt2)),
         list(docs = c("doc1", "doc2", "doc3"), 
-             features = c("a", "b", "a b"))
+             features = c("a", "b", "a_b"))
     )
     expect_equal(
         concat(as.dfm(mt2)),

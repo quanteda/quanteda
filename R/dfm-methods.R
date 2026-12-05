@@ -50,14 +50,15 @@ docnames.dfm <- function(x) {
 #' (sparse) [Matrix][Matrix::Matrix],
 #' \link[tm:matrix]{TermDocumentMatrix} and \link[tm:matrix]{DocumentTermMatrix}
 #' (from the \pkg{tm} package), [data.frame], and other [dfm] objects.
-#' @param x a candidate object for checking or coercion to [dfm]
+#' @param x a candidate object for checking or coercion to [dfm].
+#' @param concatenator a character that connects tokens in multi-word expressions.
 #' @return `as.dfm` converts an input object into a [dfm].  Row names
 #'   are used for docnames, and column names for featnames, of the resulting
 #'   dfm.
 #' @seealso [as.data.frame.dfm()], [as.matrix.dfm()],
 #'   [convert()]
 #' @export
-as.dfm <- function(x) {
+as.dfm <- function(x, concatenator = "_") {
     UseMethod("as.dfm")
 }
 
@@ -76,29 +77,34 @@ as.dfm.dfm <- function(x) {
 #' @noRd
 #' @method as.dfm matrix
 #' @export
-as.dfm.matrix <- function(x) {
-    matrix2dfm(x)
+as.dfm.matrix <- function(x, concatenator = "_") {
+    concatenator <- check_character(concatenator)
+    matrix2dfm(x, concatenator = concatenator)
 }
 
 #' @noRd
 #' @method as.dfm Matrix
 #' @export
-as.dfm.Matrix <- function(x) {
-    matrix2dfm(x)
+as.dfm.Matrix <- function(x, concatenator = "_") {
+    concatenator <- check_character(concatenator)
+    matrix2dfm(x, concatenator = concatenator)
 }
 
 #' @noRd
 #' @method as.dfm data.frame
 #' @export
-as.dfm.data.frame <- function(x) {
-    matrix2dfm(as.matrix(x, rownames.force = TRUE))
+as.dfm.data.frame <- function(x, concatenator = "_") {
+    concatenator <- check_character(concatenator)
+    matrix2dfm(as.matrix(x, rownames.force = TRUE), 
+               concatenator = concatenator)
 }
 
 #' @noRd
 #' @method as.dfm dfmSparse
 #' @export
-as.dfm.dfmSparse <- function(x) {
-    as.dfm(as(x, "dgCMatrix"))
+as.dfm.dfmSparse <- function(x, concatenator = "_") {
+    concatenator <- check_character(concatenator)
+    as.dfm(as(x, "dgCMatrix"), concatenator)
 }
 
 #' @noRd
@@ -124,10 +130,12 @@ as.dfm.TermDocumentMatrix <- function(x) {
 }
 
 #' Converts a Matrix to a dfm
-#' @param x a Matrix
-#' @param meta a list of values to be assigned to slots
+#' @param x a Matrix.
+#' @param docvars a data.frame for document-level variables.
+#' @param meta a list of values to be assigned to slots.
+#' @param ... passed to `build_dfm()`.
 #' @keywords internal
-matrix2dfm <- function(x, docvars = NULL, meta = NULL) {
+matrix2dfm <- function(x, docvars = NULL, meta = NULL, ...) {
 
     docname <- rownames(x)
     if (nrow(x) > length(docname))
@@ -152,7 +160,8 @@ matrix2dfm <- function(x, docvars = NULL, meta = NULL) {
         as(as(as(x, "CsparseMatrix"), "generalMatrix"), "dMatrix"),
         featname,
         docvars = docvars,
-        meta = meta
+        meta = meta,
+        ...
     )
 }
 
