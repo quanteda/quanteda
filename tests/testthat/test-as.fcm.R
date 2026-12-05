@@ -1,5 +1,7 @@
 test_that("as.dfm takes concatenator", {
     
+    dict <- dictionary(list("NY" = "New York"))
+    
     # matrix
     mt <- matrix(c(1, 0, 0, 1, 3, 0, 1, 1, 2), nrow = 3,
                  dimnames = list(c("new", "york", "new+york"), 
