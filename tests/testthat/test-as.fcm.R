@@ -2,48 +2,57 @@ test_that("as.dfm takes concatenator", {
     
     # matrix
     mt <- matrix(c(1, 0, 0, 1, 3, 0, 1, 1, 2), nrow = 3,
-                 dimnames = list(c("a", "b", "a_b"), 
-                                 c("a", "b", "a_b")))
+                 dimnames = list(c("new", "york", "new+york"), 
+                                 c("new", "york", "new+york")))
+    fcmt1 <- as.fcm(mt, concatenator = "+")
     expect_identical(
-        dimnames(as.fcm(mt)),
-        list(features = c("a", "b", "a_b"), 
-             features = c("a", "b", "a_b"))
+        dimnames(fcmt1),
+        list(features = c("new", "york", "new+york"), 
+             features = c("new", "york", "new+york"))
     )
     expect_equal(
-        concat(as.fcm(mt)),
-        "_"
+        concat(fcmt1),
+        "+"
     )
     expect_equal(
-        concatenator(as.fcm(mt)),
-        "_"
-    )
-    expect_equal(
-        concat(as.fcm(mt, concatenator = "+")),
+        concatenator(fcmt1),
         "+"
     )
     expect_error(
         as.fcm(mt, concatenator = c("+", "_")),
         "The length of concatenator must be 1"
     )
+    expect_equal(
+        as.matrix(fcm_select(fcmt1, dict)),
+        matrix(c(2), nrow = 1,
+               dimnames = list(features = "new+york", 
+                               features = "new+york"))
+    )
     
     # Matrix
-    mt2 <- Matrix::Matrix(mt)
+    fcmt2 <- as.fcm(Matrix::Matrix(mt), concatenator = "+")
     expect_identical(
-        dimnames(as.fcm(mt2)),
-        list(features = c("a", "b", "a_b"), 
-             features = c("a", "b", "a_b"))
+        dimnames(fcmt2),
+        list(features = c("new", "york", "new+york"), 
+             features = c("new", "york", "new+york"))
     )
     expect_equal(
-        concat(as.fcm(mt2)),
-        "_"
+        concat(fcmt2),
+        "+"
     )
     expect_equal(
-        concat(as.fcm(mt2, concatenator = "+")),
+        concatenator(fcmt2),
         "+"
     )
     expect_error(
-        as.fcm(mt2, concatenator = c("+", "_")),
+        as.fcm(mt, concatenator = c("+", "_")),
         "The length of concatenator must be 1"
+    )
+    expect_equal(
+        as.matrix(fcm_select(fcmt2, dict)),
+        matrix(c(2), nrow = 1,
+               dimnames = list(features = "new+york", 
+                               features = "new+york"))
     )
     
 })

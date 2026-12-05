@@ -1,4 +1,4 @@
-test_that("test as.tokens works for spacy_parsed objects", {
+test_that("works with concatenator", {
     
     lis <- list(doc1 = c("a", "b", "c", "d", "e", "f", "g"),
                 doc2 = c("a", "b", "c", "g"),
@@ -20,7 +20,7 @@ test_that("test as.tokens works for spacy_parsed objects", {
     
 })
 
-test_that("test as.tokens works for spacy_parsed objects", {
+test_that("works for spacy_parsed objects", {
     load("../data/data_spacy_parsed.rda")
     expect_equal(
         as.tokens(data_spacy_parsed) |> as.list(),
