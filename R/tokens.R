@@ -622,13 +622,6 @@ as.tokens.spacyr_parsed <- function(x, concatenator = "/",
     as.tokens(base::split(temp, factor(x[["doc_id"]], levels = unique(x[["doc_id"]]))))
 }
 
-#' @rdname as.tokens
-#' @export
-#' @return `is.tokens` returns `TRUE` if the object is of class
-#'   tokens, `FALSE` otherwise.
-is.tokens <- function(x) "tokens" %in% class(x)
-
-
 # utility functions ------------
 
 removals_regex <- function(separators = FALSE,
