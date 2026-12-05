@@ -32,6 +32,7 @@ fcm_select.fcm <- function(x, pattern = NULL,
     
     x <- as.fcm(x)
     selection <- match.arg(selection)
+    valuetype <- match.arg(valuetype)
     verbose <- check_logical(verbose)
     
     attrs <- attributes(x)
