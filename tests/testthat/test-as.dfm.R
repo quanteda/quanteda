@@ -185,3 +185,69 @@ test_that("as.dfm to and from a matrix works with docvars", {
         as.dfm(as.matrix(dfm(toks)))
     )
 })
+
+test_that("as.dfm takes concatenator", {
+    
+    # matrix
+    mt <- matrix(c(1, 0, 0, 0, 3, 0, 1, 1, 0), nrow = 3,
+                dimnames = list(paste0("doc", 1:3), 
+                                c("a", "b", "a b")))
+    expect_identical(
+        dimnames(as.dfm(mt)),
+        list(docs = c("doc1", "doc2", "doc3"), 
+             features = c("a", "b", "a b"))
+    )
+    expect_equal(
+        concat(as.dfm(mt)),
+        "_"
+    )
+    expect_equal(
+        concat(as.dfm(mt, concatenator = "+")),
+        "+"
+    )
+    expect_error(
+        as.dfm(mt, concatenator = c("+", "_")),
+        "The length of concatenator must be 1"
+    )
+    
+    # data.frame
+    df <- as.data.frame.matrix(mt)
+    expect_identical(
+        dimnames(as.dfm(df)),
+        list(docs = c("doc1", "doc2", "doc3"), 
+             features = c("a", "b", "a b"))
+    )
+    expect_equal(
+        concat(as.dfm(df)),
+        "_"
+    )
+    expect_equal(
+        concat(as.dfm(df, concatenator = "+")),
+        "+"
+    )
+    expect_error(
+        as.dfm(df, concatenator = c("+", "_")),
+        "The length of concatenator must be 1"
+    )
+    
+    # Matrix
+    mt2 <- Matrix::Matrix(mt)
+    expect_identical(
+        dimnames(as.dfm(mt2)),
+        list(docs = c("doc1", "doc2", "doc3"), 
+             features = c("a", "b", "a b"))
+    )
+    expect_equal(
+        concat(as.dfm(mt2)),
+        "_"
+    )
+    expect_equal(
+        concat(as.dfm(mt2, concatenator = "+")),
+        "+"
+    )
+    expect_error(
+        as.dfm(mt2, concatenator = c("+", "_")),
+        "The length of concatenator must be 1"
+    )
+    
+})
