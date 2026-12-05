@@ -404,7 +404,7 @@ test_that("tokens works as expected with NA, and blanks", {
     )
     expect_equal(
         as.character(as.tokens(list(""))),
-        character()
+        ""
     )
 })
 
