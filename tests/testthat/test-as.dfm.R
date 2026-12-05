@@ -191,7 +191,7 @@ test_that("as.dfm takes concatenator", {
     # matrix
     mt <- matrix(c(1, 0, 0, 0, 3, 0, 1, 1, 0), nrow = 3,
                 dimnames = list(paste0("doc", 1:3), 
-                                c("a", "b", "a b")))
+                                c("a", "b", "a_b")))
     expect_identical(
         dimnames(as.dfm(mt)),
         list(docs = c("doc1", "doc2", "doc3"), 
@@ -199,6 +199,10 @@ test_that("as.dfm takes concatenator", {
     )
     expect_equal(
         concat(as.dfm(mt)),
+        "_"
+    )
+    expect_equal(
+        concatenator(as.dfm(mt)),
         "_"
     )
     expect_equal(

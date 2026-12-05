@@ -14,6 +14,10 @@ test_that("as.dfm takes concatenator", {
         "_"
     )
     expect_equal(
+        concatenator(as.fcm(mt)),
+        "_"
+    )
+    expect_equal(
         concat(as.fcm(mt, concatenator = "+")),
         "+"
     )
