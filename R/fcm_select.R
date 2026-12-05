@@ -33,12 +33,14 @@ fcm_select.fcm <- function(x, pattern = NULL,
     x <- as.fcm(x)
     selection <- match.arg(selection)
     verbose <- check_logical(verbose)
+    
     attrs <- attributes(x)
-    x <- t(dfm_select(x, pattern, selection, valuetype, 
-                      case_insensitive, verbose = FALSE, ...))
-    x <- t(dfm_select(x, pattern, selection, valuetype, 
-                      case_insensitive, verbose = FALSE, ...))
-    result <- build_fcm(x, colnames(x), meta = attrs[["meta"]])
+    concat <- concat(x)
+    id_row <- get_id(selection, pattern, rownames(x), valuetype, case_insensitive, 
+                     concat)
+    id_col <- get_id(selection, pattern, colnames(x), valuetype, case_insensitive, 
+                     concat)
+    result <- rebuild_fcm(x[id_row, id_col], attrs)
     if (verbose)
         message_fcm(ifelse(selection == "keep", "fcm_keep()", "fcm_remove()"),
                     stats_fcm(result))
