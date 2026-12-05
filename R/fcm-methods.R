@@ -105,7 +105,7 @@ as.fcm.default <- function(x, concatenator = "_") {
 #' @noRd
 #' @method as.fcm fcm
 #' @export
-as.fcm.fcm <- function(x) {
+as.fcm.fcm <- function(x, ...) {
     upgrade_fcm(x)
 }
 

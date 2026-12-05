@@ -63,14 +63,14 @@ as.dfm <- function(x, concatenator = "_") {
 }
 
 #' @export
-as.dfm.default <- function(x) {
+as.dfm.default <- function(x, concatenator = "_") {
     check_class(class(x), "as.dfm")
 }
 
 #' @noRd
 #' @method as.dfm dfm
 #' @export
-as.dfm.dfm <- function(x) {
+as.dfm.dfm <- function(x, ...) {
     upgrade_dfm(x)
 }
 
@@ -110,23 +110,25 @@ as.dfm.dfmSparse <- function(x, concatenator = "_") {
 #' @noRd
 #' @method as.dfm DocumentTermMatrix
 #' @export
-as.dfm.DocumentTermMatrix <- function(x) {
-    as.dfm(
-        sparseMatrix(i = x$i, j = x$j, x = x$v,
-                     dims = dim(x),
-                     dimnames = list(docs = rownames(x),
-                                     features = colnames(x))))
+as.dfm.DocumentTermMatrix <- function(x, concatenator = "_") {
+    concatenator <- check_character(concatenator)
+    x <- sparseMatrix(i = x$i, j = x$j, x = x$v,
+                      dims = dim(x),
+                      dimnames = list(docs = rownames(x),
+                                      features = colnames(x)))
+    as.dfm(x, concatenator)
 }
 
 #' @noRd
 #' @method as.dfm TermDocumentMatrix
 #' @export
-as.dfm.TermDocumentMatrix <- function(x) {
-    as.dfm(
-        sparseMatrix(i = x$j, j = x$i, x = x$v,
-                     dims = rev(dim(x)),
-                     dimnames = list(docs = colnames(x),
-                                     features = rownames(x))))
+as.dfm.TermDocumentMatrix <- function(x, concatenator = "_") {
+    concatenator <- check_character(concatenator)
+    x <- sparseMatrix(i = x$j, j = x$i, x = x$v,
+                      dims = rev(dim(x)),
+                      dimnames = list(docs = colnames(x),
+                                      features = rownames(x)))
+    as.dfm(x, concatenator)
 }
 
 #' Converts a Matrix to a dfm
