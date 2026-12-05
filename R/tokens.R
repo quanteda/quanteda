@@ -575,18 +575,18 @@ tokens.tokens <- function(x, ...) {
 #' toks <- as.tokens(lis, concatenator = "-")
 #' tokens_lookup(toks, dict)
 #'
-as.tokens <- function(x, concatenator = "_", ...) {
+as.tokens <- function(x, ...) {
     UseMethod("as.tokens")
 }
 
 #' @export
-as.tokens.default <- function(x, concatenator = "_", ...) {
+as.tokens.default <- function(x, ...) {
     check_class(class(x), "as.tokens")
 }
 
 #' @importFrom stringi stri_trans_nfc
 #' @export
-as.tokens.list <- function(x, concatenator = "_", unique_docnames = TRUE, ...) {
+as.tokens.list <- function(x, concatenator = "_", unique_docnames = TRUE) {
     concatenator <- check_character(concatenator)
     result <- build_tokens(
         cpp_serialize(lapply(x, as.character), TRUE, get_threads()),
@@ -613,7 +613,7 @@ as.tokens.tokens <- function(x, ...) {
 #' @export
 as.tokens.spacyr_parsed <- function(x, concatenator = "/",
                                     include_pos = c("none", "pos", "tag"),
-                                    use_lemma = FALSE, ...) {
+                                    use_lemma = FALSE) {
 
     include_pos <- match.arg(include_pos)
     temp <- x[[if (use_lemma) "lemma" else "token"]]
@@ -700,16 +700,3 @@ types.default <- function(x) {
 types.tokens <- function(x) {
     attr(x, "types")
 }
-
-"types<-" <- function(x, value) {
-    set_types(x) <- value
-    #UseMethod("types<-")
-}
-
-# "types<-.tokens" <- function(x, value) {
-#     set_types(x) <- value
-# }
-#
-# "types<-.tokens_xptr" <- function(x, value) {
-#     set_types(x) <- value
-# }
