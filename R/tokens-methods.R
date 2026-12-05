@@ -35,6 +35,85 @@ as.character.tokens <- function(x, use.names = FALSE, ...) {
 #'   tokens, `FALSE` otherwise.
 is.tokens <- function(x) "tokens" %in% class(x)
 
+#' Coercion, checking, and combining functions for tokens objects
+#'
+#' Coercion functions to and from [tokens] objects, checks for whether an
+#' object is a [tokens] object, and functions to combine [tokens]
+#' objects.
+#' @param x object to be coerced or checked
+#' @inheritParams tokens
+#' @inheritParams corups
+#' @param ... additional arguments used by specific methods.  For
+#'   [c.tokens], these are the [tokens] objects to be concatenated.
+#' @return `as.tokens` returns a quanteda [tokens] object.
+#' @details The `concatenator` is used to automatically generate dictionary
+#'   values for multi-word expressions in [tokens_lookup()] and
+#'   [dfm_lookup()]. The underscore character is commonly used to join
+#'   elements of multi-word expressions (e.g. "piece_of_cake", "New_York"), but
+#'   other characters (e.g. whitespace " " or a hyphen "-") can also be used.
+#'   In those cases, users have to tell the system what is the concatenator in
+#'   your tokens so that the conversion knows to treat this character as the
+#'   inter-word delimiter, when reading in the elements that will become the
+#'   tokens.
+#' @export
+#' @rdname as.tokens
+#' @examples
+#'
+#' # create tokens object from list of characters with custom concatenator
+#' dict <- dictionary(list(country = "United States",
+#'                    sea = c("Atlantic Ocean", "Pacific Ocean")))
+#' lis <- list(c("The", "United-States", "has", "the", "Atlantic-Ocean",
+#'               "and", "the", "Pacific-Ocean", "."))
+#' toks <- as.tokens(lis, concatenator = "-")
+#' tokens_lookup(toks, dict)
+#'
+as.tokens <- function(x, ...) {
+    UseMethod("as.tokens")
+}
+
+#' @export
+as.tokens.default <- function(x, ...) {
+    check_class(class(x), "as.tokens")
+}
+
+#' @importFrom stringi stri_trans_nfc
+#' @export
+as.tokens.list <- function(x, concatenator = "_", unique_docnames = TRUE) {
+    concatenator <- check_character(concatenator)
+    result <- build_tokens(
+        cpp_serialize(lapply(x, as.character), TRUE, get_threads()),
+        types = NULL,
+        concatenator = concatenator,
+        docvars = make_docvars(length(x), names(x), unique = unique_docnames)
+    )
+    as.tokens(result)
+}
+
+#' @export
+as.tokens.tokens <- function(x, ...) {
+    x <- upgrade_tokens(x)
+    return(x)
+}
+
+#' @rdname as.tokens
+#' @param use_lemma logical; if `TRUE`, use the lemma rather than the raw
+#'   token
+#' @param include_pos character; whether and which part-of-speech tag to use:
+#'   `"none"` do not use any part of speech indicator, `"pos"` use the
+#'   `pos` variable, `"tag"` use the `tag` variable.  The POS
+#'   will be added to the token after `"concatenator"`.
+#' @export
+as.tokens.spacyr_parsed <- function(x, concatenator = "/",
+                                    include_pos = c("none", "pos", "tag"),
+                                    use_lemma = FALSE) {
+    
+    include_pos <- match.arg(include_pos)
+    temp <- x[[if (use_lemma) "lemma" else "token"]]
+    if (include_pos != "none")
+        temp <- paste(temp, x[[include_pos]], sep = concatenator)
+    as.tokens(base::split(temp, factor(x[["doc_id"]], levels = unique(x[["doc_id"]]))))
+}
+
 #' Coerce a tokens object to a matrix or tensor
 #' 
 #' @param x a [tokens] object
