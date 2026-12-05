@@ -100,33 +100,8 @@ dfm_select.dfm <-  function(x, pattern = NULL,
 
     attrs <- attributes(x)
     feat <- featnames(x)
-        
-    id <- seq_len(nfeat(x))
-    if (is.null(pattern)) {
-        if (selection == "keep") {
-            id_pat <- seq_len(nfeat(x))
-        } else {
-            id_pat <- integer()
-        }
-    } else {
-        if (is.dictionary(pattern)) {
-            pattern <- stri_replace_all_fixed(
-                unlist(pattern, use.names = FALSE),
-                " ",
-                field_object(attrs, "concatenator")
-            )
-        }
-        ids_pat <- object2id(pattern, feat, valuetype, case_insensitive,
-                             concatenator = field_object(attrs, "concatenator"),
-                             match_pattern = "single")
-        id_pat <- unlist_integer(ids_pat, unique = TRUE, use.names = FALSE)
-        if ("" %in% feat) id_pat[id_pat == 0] <- 1L
-    }
-    if (selection == "keep") {
-        id <- sort(id_pat)
-    } else {
-        id <- setdiff(id, id_pat)
-    }
+    id <- get_id(selection, pattern, feat, valuetype, case_insensitive, 
+                 concat(x))
 
     if (!is.null(min_nchar) | !is.null(max_nchar)) {
         len <- stri_length(feat)
@@ -156,6 +131,38 @@ dfm_select.dfm <-  function(x, pattern = NULL,
         message_dfm(ifelse(selection == "keep", "dfm_keep()", "dfm_remove()"), 
                     stats_dfm(x))
     return(x)
+}
+
+# Get feature ids of dfm or fcm 
+get_id <- function(selection, pattern, feature, valuetype, case_insensitive,
+                   concatenator) {
+    
+    id <- seq_along(feature)
+    if (is.null(pattern)) {
+        if (selection == "keep") {
+            id_pat <- id
+        } else {
+            id_pat <- integer()
+        }
+    } else {
+        if (is.dictionary(pattern)) {
+            pattern <- stri_replace_all_fixed(
+                unlist(pattern, use.names = FALSE),
+                " ", concatenator
+            )
+        }
+        ids_pat <- object2id(pattern, feature, valuetype, case_insensitive,
+                             concatenator = concatenator,
+                             match_pattern = "single")
+        id_pat <- unlist_integer(ids_pat, unique = TRUE, use.names = FALSE)
+        if ("" %in% feature) id_pat[id_pat == 0] <- 1L
+    }
+    if (selection == "keep") {
+        id <- sort(id_pat)
+    } else {
+        id <- setdiff(id, id_pat)
+    }
+    return(id)
 }
 
 #' @rdname dfm_select
