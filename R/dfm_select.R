@@ -89,6 +89,7 @@ dfm_select.dfm <-  function(x, pattern = NULL,
     x <- as.dfm(x)
     selection <- match.arg(selection)
     valuetype <- match.arg(valuetype)
+    verbose <- check_logical(verbose)
     
     if (is.dfm(pattern)) {
         lifecycle::deprecate_stop(
