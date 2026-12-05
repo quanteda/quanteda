@@ -88,47 +88,53 @@ fcm_sort.fcm <- function(x) {
 #' Convert an eligible input object into a fcm, or check whether an object is a
 #' fcm.  Current eligible inputs for coercion to a dfm are: [matrix],
 #' (sparse) [Matrix][Matrix::Matrix] and other [fcm] objects.
-#' @param x a candidate object for checking or coercion to [dfm]
+#' @param x a candidate object for checking or coercion to [fcm].
+#' @param concatenator a character that connects tokens in multi-word expressions.
+#' @param 
 #' @return `as.fcm` converts an input object into a [fcm].
 #' @export
-as.fcm <- function(x) {
+as.fcm <- function(x, concatenator = "_") {
     UseMethod("as.fcm")
 }
 
 #' @export
-as.fcm.default <- function(x) {
+as.fcm.default <- function(x, concatenator = "_") {
     check_class(class(x), "as.fcm")
 }
 
 #' @noRd
 #' @method as.fcm fcm
 #' @export
-as.fcm.fcm <- function(x) {
+as.fcm.fcm <- function(x, ...) {
     upgrade_fcm(x)
 }
 
 #' @noRd
 #' @method as.fcm matrix
 #' @export
-as.fcm.matrix <- function(x) {
+as.fcm.matrix <- function(x, concatenator = "_") {
     if (!identical(rownames(x), colnames(x)))
         stop(message_error("matrix_mismatch"))
-    matrix2fcm(x)
+    concatenator <- check_character(concatenator)
+    matrix2fcm(x, concatenator = concatenator)
 }
 
 #' @noRd
 #' @method as.fcm Matrix
 #' @export
-as.fcm.Matrix <- function(x) {
+as.fcm.Matrix <- function(x, concatenator = "_") {
     if (!identical(rownames(x), colnames(x)))
         stop(message_error("matrix_mismatch"))
-    matrix2fcm(x)
+    concatenator <- check_character(concatenator)
+    matrix2fcm(x, concatenator = concatenator)
 }
 
 #' Converts a Matrix to a fcm
-#' @param x a Matrix
+#' @param x a Matrix.
+#' @param meta a list of values to be assigned to slots.
+#' @param ... passed to `build_fcm()`.
 #' @keywords internal
-matrix2fcm <- function(x, meta = NULL) {
+matrix2fcm <- function(x, meta = NULL, ...) {
     rowname <- rownames(x)
     if (nrow(x) > length(rowname))
         rowname <- paste0(quanteda_options("base_featname"), seq_len(nrow(x)))
@@ -140,5 +146,5 @@ matrix2fcm <- function(x, meta = NULL) {
     if (is.null(meta))
         meta <- make_meta("fcm")
 
-    build_fcm(x, rowname, colname, meta = meta)
+    build_fcm(x, rowname, colname, meta = meta, ...)
 }

@@ -20,7 +20,7 @@
 \method{c}{tokens}(...)
 }
 \arguments{
-\item{x}{a tokens object}
+\item{x}{a \link{tokens} object}
 
 \item{recursive}{a required argument for \link{unlist} but inapplicable to
 \link{tokens} objects.}

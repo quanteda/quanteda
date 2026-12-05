@@ -4,10 +4,12 @@
 \alias{as.fcm}
 \title{Coercion and checking functions for fcm objects}
 \usage{
-as.fcm(x)
+as.fcm(x, concatenator = "_")
 }
 \arguments{
-\item{x}{a candidate object for checking or coercion to \link{dfm}}
+\item{x}{a candidate object for checking or coercion to \link{fcm}.}
+
+\item{concatenator}{a character that connects tokens in multi-word expressions.}
 }
 \value{
 \code{as.fcm} converts an input object into a \link{fcm}.
