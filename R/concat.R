@@ -21,7 +21,27 @@
 #'
 #' @export
 concat <- function(x) {
-    UseMethod("concatenator")
+    UseMethod("concat")
+}
+
+#' @export
+concat.default <- function(x) {
+    check_class(class(x), "concat")
+}
+
+#' @export
+concat.tokens <- function(x) {
+    get_concatenator(x)
+}
+
+#' @export
+concat.dfm <- function(x) {
+    get_concatenator(x)
+}
+
+#' @export
+concat.fcm <- function(x) {
+    get_concatenator(x)
 }
 
 #' @rdname concat
@@ -36,17 +56,10 @@ concatenator.default <- function(x) {
 }
 
 #' @export
-concatenator.tokens <- function(x) {
-    get_concatenator(x)
-}
+concatenator.tokens <- concat.tokens
 
 #' @export
-concatenator.dfm <- function(x) {
-    get_concatenator(x)
-}
+concatenator.dfm <- concat.dfm
 
 #' @export
-concatenator.fcm <- function(x) {
-    get_concatenator(x)
-}
-
+concatenator.fcm <- concat.fcm
