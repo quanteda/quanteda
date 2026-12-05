@@ -51,17 +51,15 @@ fcm_select.fcm <- function(x, pattern = NULL,
 #' @rdname dfm_select
 #' @export
 fcm_remove <- function(x, ...) {
-    if ("selection" %in% names(list(...))) {
+    if ("selection" %in% names(list(...)))
         stop("fcm_keep cannot include selection argument")
-    }
     fcm_select(x, selection = "remove", ...)
 }
 
 #' @rdname dfm_select
 #' @export
 fcm_keep <- function(x, ...) {
-    if ("selection" %in% names(list(...))) {
+    if ("selection" %in% names(list(...)))
         stop("fcm_keep cannot include selection argument")
-    }
     fcm_select(x, ..., selection = "keep")
 }
