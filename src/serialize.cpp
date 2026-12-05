@@ -40,6 +40,7 @@ Text serialize(const CharText &text,
 
 // [[Rcpp::export]]
 TokensPtr cpp_serialize(List texts_, 
+                        bool padding = false,
                         const int thread = -1) {
     
     //dev::Timer timer;
@@ -55,13 +56,13 @@ TokensPtr cpp_serialize(List texts_,
     arena.execute([&]{
         tbb::parallel_for(tbb::blocked_range<int>(0, H), [&](tbb::blocked_range<int> r) {
             for (int h = r.begin(); h < r.end(); ++h) {
-                temp[h] = serialize(texts[h], map, id, false);
+                temp[h] = serialize(texts[h], map, id, padding);
             }    
         });
     });
 #else
     for (std::size_t h = 0; h < H; h++) {
-        temp[h] = serialize(texts[h], map, id, false);
+        temp[h] = serialize(texts[h], map, id, padding);
     }
 #endif
     
@@ -77,6 +78,7 @@ TokensPtr cpp_serialize(List texts_,
 // [[Rcpp::export]]
 TokensPtr cpp_serialize_add(List texts_, 
                             TokensPtr xptr,
+                            bool padding = false,
                             const int thread = -1) {
     
     //dev::Timer timer;
@@ -99,13 +101,13 @@ TokensPtr cpp_serialize_add(List texts_,
     arena.execute([&]{
         tbb::parallel_for(tbb::blocked_range<int>(0, H), [&](tbb::blocked_range<int> r) {
             for (int h = r.begin(); h < r.end(); ++h) {
-                temp[h] = serialize(texts[h], map, id, false);
+                temp[h] = serialize(texts[h], map, id, padding);
             }    
         });
     });
 #else
     for (size_t h = 0; h < H; h++) {
-        temp[h] = serialize(texts[h], map, id, false);
+        temp[h] = serialize(texts[h], map, id, padding);
     }
 #endif
     
