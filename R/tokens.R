@@ -384,7 +384,7 @@ tokens.corpus <- function(x,
         if (verbose) catm(" ...tokenizing", i, "of", length(x), "blocks\n")
         temp <- tokenizer_fn(x[[i]], split_hyphens = split_hyphens, split_tags = split_tags,
                              verbose = verbose, ...)
-        result <- cpp_serialize_add(temp, result, get_threads())
+        result <- cpp_serialize_add(temp, result, FALSE, get_threads())
     }
     result <- build_tokens(
         result,
@@ -587,8 +587,9 @@ as.tokens.default <- function(x, concatenator = "_", ...) {
 #' @importFrom stringi stri_trans_nfc
 #' @export
 as.tokens.list <- function(x, concatenator = "_", unique_docnames = TRUE, ...) {
+    concatenator <- check_character(concatenator)
     result <- build_tokens(
-        cpp_serialize(lapply(x, as.character), get_threads()),
+        cpp_serialize(lapply(x, as.character), TRUE, get_threads()),
         types = NULL,
         concatenator = concatenator,
         docvars = make_docvars(length(x), names(x), unique = unique_docnames)
@@ -742,18 +743,9 @@ types.tokens <- function(x) {
 #' toks <- tokens(data_corpus_inaugural[1:5])
 #' concat(toks)
 #'
+#' @export
 concat <- function(x) {
-    UseMethod("concat")
-}
-
-#' @export
-concat.default <- function(x) {
-    check_class(class(x), "concat")
-}
-
-#' @export
-concat.tokens <- function(x) {
-    get_concatenator(x)
+    UseMethod("concatenator")
 }
 
 #' @rdname concat
@@ -771,3 +763,14 @@ concatenator.default <- function(x) {
 concatenator.tokens <- function(x) {
     get_concatenator(x)
 }
+
+#' @export
+concatenator.dfm <- function(x) {
+    get_concatenator(x)
+}
+
+#' @export
+concatenator.fcm <- function(x) {
+    get_concatenator(x)
+}
+
