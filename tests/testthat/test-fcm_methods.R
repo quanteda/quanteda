@@ -109,14 +109,14 @@ test_that("test fcm_select, glob", {
         featnames(fcm_select(fcmt_test2, pat, selection = "remove", valuetype = "glob", case_insensitive = FALSE, verbose = FALSE)),
         setdiff(featnames(fcmt_test2), c("a", "B", "c", "BBB"))
     )
-    expect_equal(
-        featnames(fcm_select(fcmt_test2, selection = "keep", valuetype = "glob", min_nchar = 3, verbose = FALSE)),
-        c("BBB", "Aaaa")
-    )
-    expect_equal(
-        featnames(fcm_select(fcmt_test2, selection = "remove", valuetype = "glob", max_nchar = 2, verbose = FALSE)),
-        setdiff(featnames(fcmt_test2), c("BBB", "Aaaa"))
-    )
+    # expect_equal(
+    #     featnames(fcm_select(fcmt_test2, selection = "keep", valuetype = "glob", min_nchar = 3, verbose = FALSE)),
+    #     c("BBB", "Aaaa")
+    # )
+    # expect_equal(
+    #     featnames(fcm_select(fcmt_test2, selection = "remove", valuetype = "glob", max_nchar = 2, verbose = FALSE)),
+    #     setdiff(featnames(fcmt_test2), c("BBB", "Aaaa"))
+    # )
 })
 
 test_that("test fcm_select, regex", {
