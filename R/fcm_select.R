@@ -37,10 +37,10 @@ fcm_select.fcm <- function(x, pattern = NULL,
     
     attrs <- attributes(x)
     concat <- concat(x)
-    id_row <- get_id(selection, pattern, rownames(x), valuetype, case_insensitive, 
-                     concat)
-    id_col <- get_id(selection, pattern, colnames(x), valuetype, case_insensitive, 
-                     concat)
+    id_row <- select_id(selection, pattern, rownames(x), valuetype, case_insensitive, 
+                        concat)
+    id_col <- select_id(selection, pattern, colnames(x), valuetype, case_insensitive, 
+                        concat)
     result <- rebuild_fcm(x[id_row, id_col], attrs)
     if (verbose)
         message_fcm(ifelse(selection == "keep", "fcm_keep()", "fcm_remove()"),

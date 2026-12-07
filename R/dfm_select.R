@@ -101,8 +101,8 @@ dfm_select.dfm <-  function(x, pattern = NULL,
 
     attrs <- attributes(x)
     feat <- featnames(x)
-    id <- get_id(selection, pattern, feat, valuetype, case_insensitive, 
-                 concat(x))
+    id <- select_id(selection, pattern, feat, valuetype, case_insensitive, 
+                    concat(x))
 
     if (!is.null(min_nchar) | !is.null(max_nchar)) {
         len <- stri_length(feat)
@@ -134,30 +134,25 @@ dfm_select.dfm <-  function(x, pattern = NULL,
     return(x)
 }
 
-# Get feature ids of dfm or fcm 
-get_id <- function(selection, pattern, feature, valuetype, case_insensitive,
-                   concatenator) {
+# Select feature ids of dfm or fcm 
+select_id <- function(selection, pattern, feature, valuetype, case_insensitive,
+                      concatenator) {
     
     id <- seq_along(feature)
-    if (is.null(pattern)) {
-        if (selection == "keep") {
-            id_pat <- id
-        } else {
-            id_pat <- integer()
-        }
-    } else {
-        if (is.dictionary(pattern)) {
-            pattern <- stri_replace_all_fixed(
-                unlist(pattern, use.names = FALSE),
-                " ", concatenator
-            )
-        }
-        ids_pat <- object2id(pattern, feature, valuetype, case_insensitive,
-                             concatenator = concatenator,
-                             match_pattern = "single")
-        id_pat <- unlist_integer(ids_pat, unique = TRUE, use.names = FALSE)
-        if ("" %in% feature) id_pat[id_pat == 0] <- 1L
+    if (is.null(pattern))
+        return(id)
+    
+    if (is.dictionary(pattern)) {
+        pattern <- stri_replace_all_fixed(
+            unlist(pattern, use.names = FALSE),
+            " ", concatenator
+        )
     }
+    ids_pat <- object2id(pattern, feature, valuetype, case_insensitive,
+                         concatenator = concatenator,
+                         match_pattern = "single")
+    id_pat <- unlist_integer(ids_pat, unique = TRUE, use.names = FALSE)
+    if ("" %in% feature) id_pat[id_pat == 0] <- 1L
     if (selection == "keep") {
         id <- sort(id_pat)
     } else {
