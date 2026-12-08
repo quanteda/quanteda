@@ -17,7 +17,7 @@ class TokensObj {
         
         TokensObj(Texts texts_, Types types_, 
                   bool recompiled_ = false, bool padded_ = false): 
-                  texts(texts_), types(types_), 
+                  texts(std::move(texts_)), types(std::move(types_)), 
                   recompiled(recompiled_), padded(padded_) {}
         
         // variables
@@ -93,7 +93,7 @@ inline void TokensObj::recompile() {
         if (ids[g] != 0 && ids[g] != id_unused)
             types_new[ids[g] - 1] = types[g];
     }
-    types = types_new;
+    types = std::move(types_new);
     padded = count_pad > 0;
     
     // dev::Timer timer;
@@ -147,7 +147,7 @@ inline void TokensObj::recompile() {
             if (unique[g])
                 types_new.push_back(types[g]);
         }
-        types = types_new;
+        types = std::move(types_new);
     }
 
     recompiled = true;
