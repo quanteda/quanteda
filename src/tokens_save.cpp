@@ -2,7 +2,7 @@
 //#include <cereal/archives/json.hpp>
 #include <cereal/types/vector.hpp>
 #include <cereal/types/string.hpp>
-
+#include <fstream>
 #include "lib.h"
 using namespace quanteda;
 
@@ -35,6 +35,35 @@ TokensPtr cpp_from_raw(Rcpp::RawVector src) {
     return xptr;
 }
 
+//[[Rcpp::export]]
+void cpp_to_disk(TokensPtr xptr, const std::string &path) {
+    
+    std::ofstream os(path, std::ios::binary);
+    if (!os.is_open()) {
+        return;
+    }
+    {
+        cereal::PortableBinaryOutputArchive archive(os);
+        archive(*xptr);
+    }
+}
+
+//[[Rcpp::export]]
+TokensPtr cpp_from_disk(const std::string& path) {
+    std::ifstream is(path, std::ios::binary);
+    if (!is.is_open()) {
+        throw std::runtime_error("Failed to open file: " + path);
+    }
+    TokensObj *ptr = new TokensObj();
+    {
+        cereal::PortableBinaryInputArchive archive(is);
+        archive(*ptr);
+    }
+    TokensPtr xptr = TokensPtr(ptr, true);
+    xptr->recompile();
+    return xptr;
+}
+
 // //[[Rcpp::export]]
 // Rcpp::String cpp_to_json(TokensPtr xptr) {
 //     std::stringstream ss;
@@ -61,9 +90,12 @@ TokensPtr cpp_from_raw(Rcpp::RawVector src) {
 /*** R
 library(quanteda)
 toks <- tokens(data_char_sampletext, xptr = TRUE)
+cpp_to_disk(toks, "test.bin")
+cpp_from_disk("test.bin")
+
 raw <- cpp_to_raw(toks)
 cpp_from_raw(raw)
 
-saveRDS(toks, "test.rds", refhook = cpp_to_json)
-readRDS("test.rds", refhook = cpp_from_json)
+#saveRDS(toks, "test.rds", refhook = cpp_to_json)
+#readRDS("test.rds", refhook = cpp_from_json)
 */

@@ -16,3 +16,26 @@ tokens_load <- function(file) {
     return(x)
 }
 
+#' @export
+tokens_save2 <- function(x, file, compress = TRUE) {
+    dir <- tempdir()
+    a <- file.path(dir, "attributes")
+    b <- file.path(dir, "data")
+    
+    saveRDS(attributes(x), a, compress = FALSE)
+    cpp_to_disk(x, b)
+    utils::tar(tarfile = file, files = c(a, b), compression = "gzip")
+}
+
+#' @export
+tokens_load2 <- function(file) {
+    dir <- tempdir()
+    a <- file.path(dir, "attributes")
+    b <- file.path(dir, "data")
+    
+    utils::untar(file, exdir = dir)
+    x <- cpp_from_disk(b)
+    attributes(x) <- readRDS(a)
+    return(x)
+}
+
