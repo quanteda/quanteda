@@ -3,16 +3,16 @@
 #' @param compress passed to [base::saveRDS].
 #' @export
 tokens_save <- function(x, file, compress = TRUE) {
-    y <- list(attr = attributes(x), 
-              data = cpp_to_raw(x))
-    saveRDS(y, file = file, compress = compress)
+    v <- cpp_to_raw(x)
+    attributes(v) <- attributes(x)
+    saveRDS(v, file = file, compress = compress)
 }
 
 #' @export
 tokens_load <- function(file) {
-    y <- readRDS(file)
-    x <- cpp_from_raw(y$data)
-    attributes(x) <- y$attributes
+    v <- readRDS(file)
+    x <- cpp_from_raw(v)
+    attributes(x) <- attributes(v)
     return(x)
 }
 
