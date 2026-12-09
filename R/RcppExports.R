@@ -69,6 +69,14 @@ cpp_tokens_restore <- function(xptr, marks_left_, marks_right_, delim_, thread =
     .Call(`_quanteda_cpp_tokens_restore`, xptr, marks_left_, marks_right_, delim_, thread)
 }
 
+cpp_to_raw <- function(xptr) {
+    .Call(`_quanteda_cpp_to_raw`, xptr)
+}
+
+cpp_from_raw <- function(src) {
+    .Call(`_quanteda_cpp_from_raw`, src)
+}
+
 cpp_tokens_segment <- function(xptr, patterns_, remove, position, thread = -1L) {
     .Call(`_quanteda_cpp_tokens_segment`, xptr, patterns_, remove, position, thread)
 }

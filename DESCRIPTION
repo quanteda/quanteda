@@ -145,6 +145,7 @@ Collate:
     'tokens_replace.R'
     'tokens_restore.R'
     'tokens_sample.R'
+    'tokens_save.R'
     'tokens_segment.R'
     'tokens_select.R'
     'tokens_split.R'
