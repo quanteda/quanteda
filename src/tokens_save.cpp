@@ -1,8 +1,7 @@
-#include <cereal/archives/binary.hpp>
+#include <cereal/archives/portable_binary.hpp>
 //#include <cereal/archives/json.hpp>
 #include <cereal/types/vector.hpp>
 #include <cereal/types/string.hpp>
-#include <sstream>
 
 #include "lib.h"
 using namespace quanteda;
@@ -11,7 +10,7 @@ using namespace quanteda;
 Rcpp::RawVector cpp_to_raw(TokensPtr xptr) {
     std::stringstream ss;
     {
-        cereal::BinaryOutputArchive oarchive(ss); // Create an output archive
+        cereal::PortableBinaryOutputArchive oarchive(ss);
         oarchive(*xptr);
     }
     ss.seekg(0, ss.end);
@@ -28,7 +27,7 @@ TokensPtr cpp_from_raw(Rcpp::RawVector src) {
     ss.seekg(0, ss.beg);
     TokensObj *ptr = new TokensObj();
     {
-        cereal::BinaryInputArchive iarchive(ss);
+        cereal::PortableBinaryInputArchive iarchive(ss);
         iarchive(*ptr);
     }
     TokensPtr xptr = TokensPtr(ptr, true);
