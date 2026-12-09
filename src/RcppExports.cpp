@@ -278,6 +278,28 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_to_disk
+void cpp_to_disk(TokensPtr xptr, const std::string& path);
+RcppExport SEXP _quanteda_cpp_to_disk(SEXP xptrSEXP, SEXP pathSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< TokensPtr >::type xptr(xptrSEXP);
+    Rcpp::traits::input_parameter< const std::string& >::type path(pathSEXP);
+    cpp_to_disk(xptr, path);
+    return R_NilValue;
+END_RCPP
+}
+// cpp_from_disk
+TokensPtr cpp_from_disk(const std::string& path);
+RcppExport SEXP _quanteda_cpp_from_disk(SEXP pathSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const std::string& >::type path(pathSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_from_disk(path));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_tokens_segment
 TokensPtr cpp_tokens_segment(TokensPtr xptr, const List& patterns_, const bool& remove, const int& position, const int thread);
 RcppExport SEXP _quanteda_cpp_tokens_segment(SEXP xptrSEXP, SEXP patterns_SEXP, SEXP removeSEXP, SEXP positionSEXP, SEXP threadSEXP) {
@@ -605,6 +627,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_quanteda_cpp_tokens_restore", (DL_FUNC) &_quanteda_cpp_tokens_restore, 5},
     {"_quanteda_cpp_to_raw", (DL_FUNC) &_quanteda_cpp_to_raw, 1},
     {"_quanteda_cpp_from_raw", (DL_FUNC) &_quanteda_cpp_from_raw, 1},
+    {"_quanteda_cpp_to_disk", (DL_FUNC) &_quanteda_cpp_to_disk, 2},
+    {"_quanteda_cpp_from_disk", (DL_FUNC) &_quanteda_cpp_from_disk, 1},
     {"_quanteda_cpp_tokens_segment", (DL_FUNC) &_quanteda_cpp_tokens_segment, 5},
     {"_quanteda_cpp_tokens_select", (DL_FUNC) &_quanteda_cpp_tokens_select, 10},
     {"_quanteda_cpp_xptr", (DL_FUNC) &_quanteda_cpp_xptr, 0},

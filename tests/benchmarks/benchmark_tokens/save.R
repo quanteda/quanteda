@@ -4,8 +4,6 @@ corp <- readRDS("C:/Users/watan/OneDrive/Documents/Corpus/data_corpus_guardian20
     corpus_reshape()
 toks <- tokens(corp, xptr = TRUE)
 
-toks <- as.tokens_xptr(readRDS("D:/Research/Allies/data/tokens/gb/tokens_2024-01-01_2024-12-31.rds"))
-
 x <- tempfile()
 y <- tempfile()
 z <- tempfile()

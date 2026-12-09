@@ -77,6 +77,14 @@ cpp_from_raw <- function(src) {
     .Call(`_quanteda_cpp_from_raw`, src)
 }
 
+cpp_to_disk <- function(xptr, path) {
+    invisible(.Call(`_quanteda_cpp_to_disk`, xptr, path))
+}
+
+cpp_from_disk <- function(path) {
+    .Call(`_quanteda_cpp_from_disk`, path)
+}
+
 cpp_tokens_segment <- function(xptr, patterns_, remove, position, thread = -1L) {
     .Call(`_quanteda_cpp_tokens_segment`, xptr, patterns_, remove, position, thread)
 }
