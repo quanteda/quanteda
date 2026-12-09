@@ -227,5 +227,5 @@ inline std::vector<int> TokensObj::get_freq(bool no_padding = false,
 
 template<class Archive>
 inline void TokensObj::serialize(Archive &archive) {
-    archive(texts, types);
+    archive(texts, types, recompiled);
 }
