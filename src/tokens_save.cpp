@@ -1,6 +1,5 @@
-//[[Rcpp::depends(Rcereal)]]
 #include <cereal/archives/binary.hpp>
-#include <cereal/archives/json.hpp>
+//#include <cereal/archives/json.hpp>
 #include <cereal/types/vector.hpp>
 #include <cereal/types/string.hpp>
 #include <sstream>
@@ -37,28 +36,28 @@ TokensPtr cpp_from_raw(Rcpp::RawVector src) {
     return xptr;
 }
 
-//[[Rcpp::export]]
-Rcpp::String cpp_to_json(TokensPtr xptr) {
-    std::stringstream ss;
-    {
-        cereal::JSONOutputArchive oarchive(ss, cereal::JSONOutputArchive::Options::NoIndent());
-        oarchive(*xptr);
-    }
-    return ss.str();
-}
-
-//[[Rcpp::export]]
-TokensPtr cpp_from_json(Rcpp::String src) {
-    std::stringstream ss;
-    TokensObj *ptr = new TokensObj();
-    {
-        cereal::JSONOutputArchive iarchive(ss);
-        iarchive(*ptr);
-    }
-    TokensPtr xptr = TokensPtr(ptr, true);
-    xptr->recompile();
-    return xptr;
-}
+// //[[Rcpp::export]]
+// Rcpp::String cpp_to_json(TokensPtr xptr) {
+//     std::stringstream ss;
+//     {
+//         cereal::JSONOutputArchive oarchive(ss, cereal::JSONOutputArchive::Options::NoIndent());
+//         oarchive(*xptr);
+//     }
+//     return ss.str();
+// }
+// 
+// //[[Rcpp::export]]
+// TokensPtr cpp_from_json(Rcpp::String src) {
+//     std::stringstream ss;
+//     TokensObj *ptr = new TokensObj();
+//     {
+//         cereal::JSONOutputArchive iarchive(ss);
+//         iarchive(*ptr);
+//     }
+//     TokensPtr xptr = TokensPtr(ptr, true);
+//     xptr->recompile();
+//     return xptr;
+// }
 
 /*** R
 library(quanteda)
