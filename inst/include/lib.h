@@ -97,7 +97,7 @@ namespace quanteda{
 #endif    
     
         
-    inline String join_strings(CharacterVector &tokens_, 
+    inline String join_strings(const CharacterVector &tokens_, 
                                const String &delim_ = " "){
         
         if (tokens_.size() == 0) return "";
@@ -110,7 +110,7 @@ namespace quanteda{
         return token_;
     }
     
-    inline std::string join_strings(std::vector<std::string> &tokens, 
+    inline std::string join_strings(const std::vector<std::string> &tokens, 
                                     const std::string &delim = " "){
         if (tokens.size() == 0) return "";
         std::string token = tokens[0];
@@ -121,7 +121,7 @@ namespace quanteda{
     }
     
     // NOTE: used in textstats
-    inline String join_strings(std::vector<unsigned int> &tokens,
+    inline String join_strings(const std::vector<unsigned int> &tokens,
                                const CharacterVector &types_,
                                const String &delim_ = " ") {
 
@@ -141,7 +141,7 @@ namespace quanteda{
         return token_;
     }
     
-    inline std::string join_strings(std::vector<unsigned int> &tokens,
+    inline std::string join_strings(const std::vector<unsigned int> &tokens,
                                     const Types &types,
                                     const std::string &delim = " ") {
 
@@ -160,14 +160,14 @@ namespace quanteda{
         return token;
     }
     
-    inline bool is_encoded(String &delim_){
+    inline bool is_encoded(const String &delim_){
         if (delim_.get_encoding() > 0) {
             return true;
         }
         return false;
     }
     
-    inline bool is_encoded(CharacterVector &types_){
+    inline bool is_encoded(const CharacterVector &types_){
         for (unsigned int i = 0; i < (unsigned int)types_.size(); i++) {
             String type_ = types_[i];
             if (type_.get_encoding() > 0) {
@@ -177,7 +177,7 @@ namespace quanteda{
         return false;
     }
     
-    inline CharacterVector encode(Types &types){
+    inline CharacterVector encode(const Types &types){
         CharacterVector types_(types.size());
         for (std::size_t i = 0; i < types.size(); i++) {
             String type_ = wrap(types[i]);
@@ -187,24 +187,23 @@ namespace quanteda{
         return types_;
     }
     
-    inline bool has_na(IntegerVector vec_) {
+    inline bool has_na(const IntegerVector vec_) {
         for (unsigned int i = 0; i < (unsigned int)vec_.size(); ++i) {
             if (vec_[i] == NA_INTEGER) return true;
         }
         return false;
     }
     
-    inline List as_list(Texts &texts){
+    inline List as_list(const Texts &texts){
       List texts_(texts.size());
       for (std::size_t h = 0; h < texts.size(); h++) {
-        Text text = texts[h];
-        IntegerVector text_ = wrap(text);
+        IntegerVector text_ = wrap(texts[h]);
         texts_[h] = text_;
       }
       return texts_;
     }
     
-    inline S4 to_matrix(Triplets& tri, int nrow, int ncol, bool symmetric) {
+    inline S4 to_matrix(const Triplets& tri, int nrow, int ncol, bool symmetric) {
         
         std::size_t l = tri.size();
         IntegerVector dim_ = IntegerVector::create(nrow, ncol);
@@ -239,7 +238,7 @@ namespace quanteda{
         }
     }
     
-    inline Ngrams to_ngrams(List patterns, bool no_padding = false) {
+    inline Ngrams to_ngrams(const List &patterns, bool no_padding = false) {
         Ngrams ngrams;
         std::size_t I = patterns.size();
         ngrams.reserve(I);
@@ -261,7 +260,7 @@ namespace quanteda{
         return ngrams;
     }
     
-    inline std::vector<std::size_t> register_ngrams(List patterns_, 
+    inline std::vector<std::size_t> register_ngrams(const List &patterns_, 
                                                     SetNgrams &set,
                                                     bool no_padding = false) {
         
@@ -284,8 +283,8 @@ namespace quanteda{
         return spans;
     }
 
-    inline std::vector<std::size_t> register_ngrams(List patterns_, 
-                                                    IntegerVector ids_, 
+    inline std::vector<std::size_t> register_ngrams(const List &patterns_, 
+                                                    const IntegerVector &ids_, 
                                                     MapNgrams &map,
                                                     bool no_padding = false) {
 
@@ -309,7 +308,7 @@ namespace quanteda{
         return spans;
     }
     
-    inline unsigned int count_padding(Text &text) {
+    inline unsigned int count_padding(const Text &text) {
         return std::count(text.begin(), text.end(), 0);
     }
     
