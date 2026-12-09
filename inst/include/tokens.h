@@ -1,4 +1,3 @@
-//#include <RcppArmadillo.h>
 #include <Rcpp.h>
 #include "dev.h"
 // [[Rcpp::plugins(cpp11)]]
@@ -28,6 +27,8 @@ class TokensObj {
         
         // functions
         void recompile();
+        template<class Archive>
+        void serialize(Archive &archive);
         std::vector<int> get_ntoken(bool no_padding);
         std::vector<int> get_ntype(bool no_padding);
         std::vector<int> get_freq(bool no_padding, bool boolean);
@@ -222,4 +223,9 @@ inline std::vector<int> TokensObj::get_freq(bool no_padding = false,
         }
     }
     return freq;
+}
+
+template<class Archive>
+inline void TokensObj::serialize(Archive &archive) {
+    archive(texts, types);
 }
