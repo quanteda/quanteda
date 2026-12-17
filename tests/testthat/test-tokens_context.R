@@ -41,13 +41,21 @@ test_that("tokens_context() returns one segment per match", {
              text1.3 = c("G", "D", "H"))
     )
     expect_equal(ndoc(ctx), 3)
-
+    expect_equal(
+        docvars(ctx, "pattern"),
+        c("D", "E", "D")
+    )
+    
     # multiple matches in the same document, one at the end
     ctx2 <- tokens_context(tokens("what does the fox say fox"), "fox", window = 2)
     expect_identical(
         as.list(ctx2),
         list(text1.1 = c("does", "the", "fox", "say", "fox"), 
              text1.2 = c("fox", "say", "fox"))
+    )
+    expect_equal(
+        docvars(ctx2, "pattern"),
+        c("fox", "fox")
     )
 })
 
@@ -71,6 +79,10 @@ test_that("tokens_context() works with phrases", {
         as.list(ctx),
         list(doc1 = c("a", "a", "b", "c", "d", "d"), 
              doc2 = c("a", "b", "c", "d", "e"))
+    )
+    expect_equal(
+        docvars(ctx, "pattern"),
+        c("b c", "b c")
     )
 })
 

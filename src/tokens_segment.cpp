@@ -189,20 +189,18 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
     for (std::size_t h = 0; h < temp.size(); h++) {
         Segments segments = temp[h];
         if (segments.empty()) continue;
-        Text text = xptr->texts[h];
+        Text &text = xptr->texts[h];
         for (size_t i = 0; i < segments.size(); i++) {
             Segment segment = segments[i];
 
             // extract text segments
             if (0 <= std::get<0>(segment) && std::get<1>(segment) <= (int)text.size()) {
-                Text text_new(text.begin() + std::get<0>(segment), text.begin() + std::get<1>(segment));
-                texts_new[j] = text_new;
+                texts_new[j] = join_tokens(text, std::get<0>(segment), std::get<1>(segment), xptr->types);
             }
             
             // extract matched patterns
             if (remove && 0 <= std::get<2>(segment) && 0 <= std::get<3>(segment)) {
-                Text match(text.begin() + std::get<2>(segment), text.begin() + std::get<3>(segment));
-                matches[j] = join_strings(match, xptr->types, " ");
+                matches[j] = join_tokens(text, std::get<2>(segment), std::get<3>(segment), xptr->types);
             }
             
             index[j] = (int)h + 1;
@@ -212,8 +210,8 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
     TokensObj *ptr_new = new TokensObj(std::move(texts_new), xptr->types, xptr->recompiled);
     TokensPtr xptr_new = TokensPtr(ptr_new, true);
     
-    xptr_new.attr("matches") = encode(matches);
     xptr_new.attr("index") = Rcpp::wrap(index);
+    xptr_new.attr("matches") = encode(matches);
     
     return xptr_new;
 }
