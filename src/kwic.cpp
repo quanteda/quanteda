@@ -10,7 +10,7 @@ std::string kwic(const Text &tokens,
     if (tokens.empty()) return "";
     // NOTE: positions are 1-based
     from = std::max(from - 1, 0);
-    to = std::min(to, (int)tokens.size());
+    to = std::min(to - 1, (int)tokens.size());
     return join_tokens(tokens, from, to, types, delim);
 }
 
