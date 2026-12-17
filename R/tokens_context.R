@@ -1,0 +1,59 @@
+# Extract tokens around matched patters as documents
+#' @inheritParams kwic
+#' 
+#' @export
+tokens_context <- function(x, pattern = NULL, window = 5,
+                           valuetype = c("glob", "regex", "fixed"),
+                           case_insensitive = TRUE,
+                           index = NULL,
+                           verbose = quanteda_options("verbose"),
+                           ...) {
+    UseMethod("tokens_context")
+}
+
+#' @export
+tokens_context.default <- function(x, ...) {
+    check_class(class(x), "tokens_context")
+}
+
+#' @export
+tokens_context.tokens_xptr <- function(x, pattern = NULL, window = 5,
+                                       valuetype = c("glob", "regex", "fixed"),
+                                       case_insensitive = TRUE,
+                                       index = NULL,
+                                       verbose = quanteda_options("verbose"),
+                                       ...) {
+    
+    window <- check_integer(window, 1, 1, 0)
+    valuetype <- match.arg(valuetype)
+    case_insensitive <- check_logical(case_insensitive)
+    
+    if (is.null(pattern) && is.null(index))
+        stop("Either pattten or index must be provided\n", call. = FALSE)
+    if (!is.null(pattern)) {
+        index <- index(x, pattern = pattern, valuetype = valuetype,
+                       case_insensitive = case_insensitive)
+    } else if (!is.null(index)) {
+        if (!is.index(index))
+            stop("Invalid index object\n", call. = FALSE)
+    }
+    
+    attrs <- attributes(x)
+    index$document <- match(index$docname, docnames(x))
+    index <- subset(index, !is.na(index$document))
+    result <- cpp_tokens_context(x, index$document, index$from, index$to, window, get_threads())
+    field_object(attrs, "unit") <- "segments"
+    attrs[["docvars"]] <- reshape_docvars(attrs[["docvars"]], 
+                                          attr(result, "index"),
+                                          drop_docid = FALSE)
+    attr(result, "index") <- NULL
+    result <- rebuild_tokens(result, attrs)
+    if (verbose)
+        message_tokens("tokens_context()", stats_tokens(result))
+    return(result)
+}
+
+#' @export
+tokens_context.tokens <- function(x, ...) {
+    tokens_context(as.tokens_xptr(x), ...)
+}

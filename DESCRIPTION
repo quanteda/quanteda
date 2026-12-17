@@ -137,6 +137,7 @@ Collate:
     'tokens_annotate.R'
     'tokens_chunk.R'
     'tokens_compound.R'
+    'tokens_context.R'
     'tokens_group.R'
     'tokens_lookup.R'
     'tokens_match.R'
