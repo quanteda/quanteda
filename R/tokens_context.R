@@ -1,4 +1,7 @@
 #' Extract tokens around matched patters as documents
+#' 
+#' Match patterns in the same way as [kwic] and extract the contexts as text 
+#' segments. 
 #' @inheritParams kwic
 #' @return a [tokens] object with contexts of matched patterns as documents.
 #' @keywords tokens
