@@ -47,7 +47,9 @@ tokens_context.tokens_xptr <- function(x, pattern = NULL, window = 5,
     attrs[["docvars"]] <- reshape_docvars(attrs[["docvars"]], 
                                           attr(result, "index"),
                                           drop_docid = FALSE)
-    attr(result, "index") <- NULL
+    m <- attr(result, "matches")
+    attrs[["docvars"]][["pattern"]] <- replace(m, !nzchar(m), NA_character_)
+    
     result <- rebuild_tokens(result, attrs)
     if (verbose)
         message_tokens("tokens_context()", stats_tokens(result))
