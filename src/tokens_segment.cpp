@@ -195,7 +195,8 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
 
             // extract text segments
             if (0 <= std::get<0>(segment) && std::get<1>(segment) <= (int)text.size()) {
-                texts_new[j] = join_tokens(text, std::get<0>(segment), std::get<1>(segment), xptr->types);
+                Text text_new(text.begin() + std::get<0>(segment), text.begin() + std::get<1>(segment));
+                texts_new[j] = text_new;
             }
             
             // extract matched patterns

@@ -47,8 +47,11 @@ TokensPtr cpp_tokens_context(TokensPtr xptr,
     // dev::start_timer("context", timer);
     std::size_t G = documents.size();
     std::size_t H = xptr->texts.size();
+    
     Texts texts_new(G);
     std::vector<int> index(G);
+    std::vector<std::string> matches(G, "");
+    
 #if QUANTEDA_USE_TBB
     tbb::task_arena arena(thread);
     arena.execute([&]{
@@ -57,8 +60,10 @@ TokensPtr cpp_tokens_context(TokensPtr xptr,
                 int h = documents[g] - 1;
                 if (h < 0 || (int)H <= h)
                     throw std::range_error("Invalid documents");
-                texts_new[g] = context(xptr->texts[h], pos_from[g] - window, pos_to[g] + window);
+                Text &text = xptr->texts[h];
+                texts_new[g] = context(text, pos_from[g] - window, pos_to[g] + window);
                 index[g] = (int)h + 1;
+                matches[g] = join_tokens(text, pos_from[g] - 1, pos_to[g] - 1, xptr->types);
             }
         });
     });
@@ -68,8 +73,10 @@ TokensPtr cpp_tokens_context(TokensPtr xptr,
         int h = documents[g] - 1L;
         if (h < 0 || (int)H <= h)
             throw std::range_error("Invalid documents");
-        texts_new[g] = context(xptr->texts[h], pos_from[g] - window, pos_to[g] + window);
+        Text &text = xptr->texts[h];
+        texts_new[g] = context(text, pos_from[g] - window, pos_to[g] + window);
         index[g] = (int)h + 1;
+        matches[g] = join_tokens(text, pos_from[g] - 1, pos_to[g] - 1, xptr->types);
     }
 #endif
     
@@ -77,6 +84,7 @@ TokensPtr cpp_tokens_context(TokensPtr xptr,
     TokensObj *ptr_new = new TokensObj(std::move(texts_new), xptr->types, false);
     TokensPtr xptr_new = TokensPtr(ptr_new, true);
     
+    xptr_new.attr("matches") = encode(matches);
     xptr_new.attr("index") = Rcpp::wrap(index);
     
     return xptr_new;
