@@ -1,6 +1,7 @@
-# Extract tokens around matched patters as documents
+#' Extract tokens around matched patters as documents
 #' @inheritParams kwic
-#' 
+#' @return a [tokens] object with contexts of matched patterns as documents.
+#' @keywords tokens
 #' @export
 tokens_context <- function(x, pattern = NULL, window = 5,
                            valuetype = c("glob", "regex", "fixed"),
