@@ -38,6 +38,7 @@ exact matching. See \link{valuetype} for details.}
 a \link{tokens} object with contexts of matched patterns as documents.
 }
 \description{
-Extract tokens around matched patters as documents
+Match patterns in the same way as \link{kwic} and extract the contexts as text
+segments.
 }
 \keyword{tokens}
