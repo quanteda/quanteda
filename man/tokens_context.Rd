@@ -32,12 +32,23 @@ exact matching. See \link{valuetype} for details.}
 
 \item{index}{an \link{index} object to specify keywords}
 
+\item{verbose}{if \code{TRUE} print a summary of the object returned by the
+function: the number of documents and, depending on the object, the number
+of characters, tokens and types, or features and occurrences. The number of
+tokens includes paddings, but the number of features excludes them.}
+
 \item{...}{unused}
 }
 \value{
 a \link{tokens} object with contexts of matched patterns as documents.
 }
 \description{
-Extract tokens around matched patters as documents
+Match patterns in the same way as \link{kwic} and extract their contexts as text
+segments. Matched tokens are saved in the \code{pattern} document variable.
+}
+\examples{
+toks <- tokens(data_corpus_inaugural[1:8])
+cont <- tokens_context(toks, pattern = "secure*", valuetype = "glob", window = 3)
+docvars(cont, "pattern")
 }
 \keyword{tokens}
