@@ -66,7 +66,7 @@ each document may be shorter than \code{min_ntoken}.
 
 Retained delimiters count towards the length of the segment they belong to.
 Extracted delimiters are excluded from the output token count. When
-\code{extract_pattern = TRUE}, the \code{pattern} document variable is \code{NA} for a
+\code{extract_pattern = TRUE}, the \code{match} document variable is \code{NA} for a
 segment with no extracted delimiter.
 }
 \examples{
