@@ -3,20 +3,15 @@
 using namespace quanteda;
 
 std::string kwic(const Text &tokens, 
+                 int from, int to,
                  const std::vector<std::string> &types,
-                 const std::string delim,
-                 int from,
-                 int to){
+                 const std::string delim){
     
-    if (tokens.empty()) return ""; // return empty vector for empty text
-    // positions are 1-based
+    if (tokens.empty()) return "";
+    // NOTE: positions are 1-based
     from = std::max(from - 1, 0);
-    to = std::min(to, (int)tokens.size());
-    //Rcout << from << ", " << to << "\n";
-    if (from > to)
-        throw std::range_error("Invalid index");
-    Text context(tokens.begin() + from, tokens.begin() + to);
-    return join_strings(context, types, delim);
+    to = std::min(to - 1, (int)tokens.size());
+    return join_tokens(tokens, from, to, types, delim);
 }
 
 
@@ -65,9 +60,9 @@ DataFrame cpp_kwic(TokensPtr xptr,
                 int h = documents[g] - 1;
                 if (h < 0 || (int)H <= h)
                     throw std::range_error("Invalid documents");
-                keyword[g] = kwic(xptr->texts[h], xptr->types, delim, pos_from[g], pos_to[g]);
-                pre[g] = kwic(xptr->texts[h], xptr->types, delim, pos_from[g] - window, pos_from[g] - 1L);
-                post[g] = kwic(xptr->texts[h], xptr->types, delim, pos_to[g] + 1L, pos_to[g] + window);
+                keyword[g] = kwic(xptr->texts[h], pos_from[g], pos_to[g], xptr->types, delim);
+                pre[g] = kwic(xptr->texts[h], pos_from[g] - window, pos_from[g] - 1L, xptr->types, delim);
+                post[g] = kwic(xptr->texts[h], pos_to[g] + 1L, pos_to[g] + window, xptr->types, delim);
             }
         });
     });
@@ -77,9 +72,9 @@ DataFrame cpp_kwic(TokensPtr xptr,
         int h = documents[g] - 1L;
         if (h < 0 || (int)H <= h)
             throw std::range_error("Invalid documents");
-        keyword[g] = kwic(xptr->texts[h], xptr->types, delim, pos_from[g], pos_to[g]);
-        pre[g] = kwic(xptr->texts[h], xptr->types, delim, pos_from[g] - window, pos_from[g] - 1L);
-        post[g] = kwic(xptr->texts[h], xptr->types, delim, pos_to[g] + 1L, pos_to[g] + window);
+        keyword[g] = kwic(xptr->texts[h], pos_from[g], pos_to[g], xptr->types, delim);
+        pre[g] = kwic(xptr->texts[h], pos_from[g] - window, pos_from[g] - 1L, xptr->types, delim);
+        post[g] = kwic(xptr->texts[h], pos_to[g] + 1L, pos_to[g] + window, xptr->types, delim);
     }
 #endif
     

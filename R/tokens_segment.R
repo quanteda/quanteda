@@ -135,12 +135,9 @@ tokens_segment.tokens_xptr <- function(x, pattern,
     attrs[["docvars"]] <- reshape_docvars(attrs[["docvars"]], 
                                           attr(result, "index"),
                                           drop_docid = FALSE)
-    attr(result, "index") <- NULL
     if (extract_pattern) {
         m <- attr(result, "matches")
-        b <- !nzchar(m)
-        m[b] <- rep(NA_character_, sum(b))
-        attrs[["docvars"]][["pattern"]] <- m
+        attrs[["docvars"]][["pattern"]] <- replace(m, !nzchar(m), NA_character_)
     }
     result <- rebuild_tokens(result, attrs)
     if (verbose)

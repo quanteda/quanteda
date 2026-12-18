@@ -98,9 +98,7 @@ Segments segment(const Text &tokens,
             }
             N++;
         }
-        
     } else {
-        
         // followed by delimiter
         for (size_t j = 0; j < bounds.size(); j++) {
             //Rcout << "bound " << j << ": " << bounds[j].first << " " << bounds[j].second << "\n";
@@ -189,7 +187,7 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
     for (std::size_t h = 0; h < temp.size(); h++) {
         Segments segments = temp[h];
         if (segments.empty()) continue;
-        Text text = xptr->texts[h];
+        Text &text = xptr->texts[h];
         for (size_t i = 0; i < segments.size(); i++) {
             Segment segment = segments[i];
 
@@ -201,8 +199,7 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
             
             // extract matched patterns
             if (remove && 0 <= std::get<2>(segment) && 0 <= std::get<3>(segment)) {
-                Text match(text.begin() + std::get<2>(segment), text.begin() + std::get<3>(segment));
-                matches[j] = join_strings(match, xptr->types, " ");
+                matches[j] = join_tokens(text, std::get<2>(segment), std::get<3>(segment) - 1, xptr->types);
             }
             
             index[j] = (int)h + 1;
@@ -212,8 +209,8 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
     TokensObj *ptr_new = new TokensObj(std::move(texts_new), xptr->types, xptr->recompiled);
     TokensPtr xptr_new = TokensPtr(ptr_new, true);
     
-    xptr_new.attr("matches") = encode(matches);
     xptr_new.attr("index") = Rcpp::wrap(index);
+    xptr_new.attr("matches") = encode(matches);
     
     return xptr_new;
 }
@@ -225,9 +222,9 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
 library(quanteda)
 toks <- tokens("a b b . c c c c c . d", xptr = TRUE)
 #toks <- tokens("a b c d e f g h", xptr = TRUE)
-cpp_tokens_segment(toks, list(c(3L, 4L)), FALSE, 1, min_size = 1, max_size = 3) |> 
-#cpp_tokens_segment(toks, list(c(3L)), FALSE, 1, min_size = 2, max_size = 3) |> 
-quanteda:::cpp_as_list()
-#attributes(out)
+#cpp_tokens_segment(toks, list(c(3L, 4L)), FALSE, 1, min_size = 1, max_size = 3) |> 
+cpp_tokens_segment(toks, list(c(3L)), FALSE, 1, min_size = 2, max_size = 3) |> 
+#quanteda:::cpp_as_list()
+attributes()
 
 */

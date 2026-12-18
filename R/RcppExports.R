@@ -45,6 +45,10 @@ cpp_tokens_compound <- function(xptr, compounds_, delim_, join, keep, window_lef
     .Call(`_quanteda_cpp_tokens_compound`, xptr, compounds_, delim_, join, keep, window_left, window_right, bypass_, thread)
 }
 
+cpp_tokens_context <- function(xptr, documents_, pos_from_, pos_to_, window, thread = -1L) {
+    .Call(`_quanteda_cpp_tokens_context`, xptr, documents_, pos_from_, pos_to_, window, thread)
+}
+
 cpp_tokens_group <- function(xptr, groups_, thread = -1L) {
     .Call(`_quanteda_cpp_tokens_group`, xptr, groups_, thread)
 }
