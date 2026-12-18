@@ -43,6 +43,10 @@ test_that("tokens_context() returns one segment per match", {
     expect_equal(ndoc(ctx), 3)
     expect_equal(
         docvars(ctx, "pattern"),
+        factor(c("D", "E", "D"), levels = c("D", "E"))
+    )
+    expect_equal(
+        docvars(ctx, "match"),
         c("D", "E", "D")
     )
     
@@ -55,6 +59,10 @@ test_that("tokens_context() returns one segment per match", {
     )
     expect_equal(
         docvars(ctx2, "pattern"),
+        factor(c("fox", "fox"), levels = "fox")
+    )
+    expect_equal(
+        docvars(ctx2, "match"),
         c("fox", "fox")
     )
 })
@@ -82,6 +90,10 @@ test_that("tokens_context() works with phrases", {
     )
     expect_equal(
         docvars(ctx, "pattern"),
+        factor(c("b c", "b c"), levels = "b c")
+    )
+    expect_equal(
+        docvars(ctx, "match"),
         c("b c", "b c")
     )
 })

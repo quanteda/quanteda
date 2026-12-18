@@ -1,7 +1,7 @@
 #' Extract tokens around matched patters as documents
 #' 
 #' Match patterns in the same way as [kwic] and extract their contexts as text 
-#' segments. Matched tokens are saved in the `pattern` document variable.
+#' segments. Matched tokens are saved in the `match` document variable.
 #' @inheritParams kwic
 #' @inheritParams messages
 #' @return a [tokens] object with contexts of matched patterns as documents.
@@ -10,7 +10,7 @@
 #' @examples
 #' toks <- tokens(data_corpus_inaugural[1:8])
 #' cont <- tokens_context(toks, pattern = "secure*", valuetype = "glob", window = 3)
-#' docvars(cont, "pattern")
+#' docvars(cont, "match")
 tokens_context <- function(x, pattern = NULL, window = 5,
                            valuetype = c("glob", "regex", "fixed"),
                            case_insensitive = TRUE,
@@ -55,8 +55,9 @@ tokens_context.tokens_xptr <- function(x, pattern = NULL, window = 5,
     attrs[["docvars"]] <- reshape_docvars(attrs[["docvars"]], 
                                           attr(result, "index"),
                                           drop_docid = FALSE)
+    attrs[["docvars"]]$pattern <- index$pattern
     m <- attr(result, "matches")
-    attrs[["docvars"]][["pattern"]] <- replace(m, !nzchar(m), NA_character_)
+    attrs[["docvars"]]$match <- replace(m, !nzchar(m), NA_character_)
     
     result <- rebuild_tokens(result, attrs)
     if (verbose)

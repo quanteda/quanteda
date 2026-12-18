@@ -44,11 +44,11 @@ a \link{tokens} object with contexts of matched patterns as documents.
 }
 \description{
 Match patterns in the same way as \link{kwic} and extract their contexts as text
-segments. Matched tokens are saved in the \code{pattern} document variable.
+segments. Matched tokens are saved in the \code{match} document variable.
 }
 \examples{
 toks <- tokens(data_corpus_inaugural[1:8])
 cont <- tokens_context(toks, pattern = "secure*", valuetype = "glob", window = 3)
-docvars(cont, "pattern")
+docvars(cont, "match")
 }
 \keyword{tokens}
