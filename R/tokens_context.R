@@ -66,5 +66,5 @@ tokens_context.tokens_xptr <- function(x, pattern = NULL, window = 5,
 
 #' @export
 tokens_context.tokens <- function(x, ...) {
-    tokens_context(as.tokens_xptr(x), ...)
+    as.tokens(tokens_context(as.tokens_xptr(x), ...))
 }
