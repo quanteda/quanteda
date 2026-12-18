@@ -28,7 +28,7 @@
 #'
 #'   Retained delimiters count towards the length of the segment they belong to.
 #'   Extracted delimiters are excluded from the output token count. When
-#'   `extract_pattern = TRUE`, the `pattern` document variable is `NA` for a
+#'   `extract_pattern = TRUE`, the `match` document variable is `NA` for a
 #'   segment with no extracted delimiter.
 #' @seealso [tokens_chunk()] for chunking by token count with optional overlap,
 #'   and [corpus_segment()] for pattern-based segmentation of corpus text.
@@ -137,7 +137,7 @@ tokens_segment.tokens_xptr <- function(x, pattern,
                                           drop_docid = FALSE)
     if (extract_pattern) {
         m <- attr(result, "matches")
-        attrs[["docvars"]][["pattern"]] <- replace(m, !nzchar(m), NA_character_)
+        attrs[["docvars"]]$match <- replace(m, !nzchar(m), NA_character_)
     }
     result <- rebuild_tokens(result, attrs)
     if (verbose)

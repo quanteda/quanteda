@@ -80,7 +80,7 @@ pattern matches, plus the end and beginnings of each document.  The new
 texts found between boundaries.
 
 The pattern itself will be saved as a new document variable named
-\code{pattern}.  This is most useful when segmenting a text according to
+\code{match}.  This is most useful when segmenting a text according to
 tags such as names in a transcript, section titles, or user-supplied
 annotations.  If the beginning of the file precedes a pattern match, then
 the extracted text will have a \code{NA} for the extracted \code{pattern}

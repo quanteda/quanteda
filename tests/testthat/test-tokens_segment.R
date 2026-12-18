@@ -138,7 +138,7 @@ test_that("tokens_segment works with tags", {
                                 pattern_position = "before", extract_pattern = TRUE, use_docvars = TRUE)
     vars1 <- docvars(toks_seg1)
     expect_equal(vars1$test, c("A", "A", "B"))
-    expect_equal(vars1$pattern, c("__TEST__", "__TEST2__", "__TEST3__"))
+    expect_equal(vars1$match, c("__TEST__", "__TEST2__", "__TEST3__"))
     expect_equal(as.list(toks_seg1),
                  list(d1.1 = c("One", "two"), d1.2 = "Three", d2.1 = "Four"))
 
@@ -146,7 +146,7 @@ test_that("tokens_segment works with tags", {
                                 pattern_position = "before", extract_pattern = FALSE, use_docvars = TRUE)
     vars2 <- docvars(toks_seg2)
     expect_equal(vars2$test, c("A", "A", "B"))
-    expect_equal(vars2$pattern, NULL)
+    expect_equal(vars2$match, NULL)
     expect_equal(as.list(toks_seg2),
                  list(d1.1 = c("__TEST__", "One", "two"), 
                       d1.2 = c("__TEST2__", "Three"), 
@@ -156,7 +156,7 @@ test_that("tokens_segment works with tags", {
                                 pattern_position = "before", extract_pattern = TRUE, use_docvars = FALSE)
     vars3 <- docvars(toks_seg3)
     expect_equal(vars3$test, NULL)
-    expect_equal(vars3$pattern, c("__TEST__", "__TEST2__", "__TEST3__"))
+    expect_equal(vars3$match, c("__TEST__", "__TEST2__", "__TEST3__"))
     expect_equal(as.list(toks_seg3),
                  list(d1.1 = c("One", "two"), d1.2 = "Three", d2.1 = "Four"))
     expect_equal(docid(toks_seg3), 
@@ -168,7 +168,7 @@ test_that("tokens_segment works with tags", {
                                 pattern_position = "before", extract_pattern = FALSE, use_docvars = FALSE)
     vars4 <- docvars(toks_seg4)
     expect_equal(vars4$test, NULL)
-    expect_equal(vars4$pattern, NULL)
+    expect_equal(vars4$match, NULL)
     expect_equal(as.list(toks_seg4),
                  list(d1.1 = c("__TEST__", "One", "two"), 
                       d1.2 = c("__TEST2__", "Three"), 
@@ -286,7 +286,7 @@ test_that("min_ntoken and max_ntoken work", {
         c(d1.1 = 10L, d1.2 = 7L, d2.1 = 5L, d2.2 = 5L)
     )
     expect_identical(
-        docvars(toks2_ext, "pattern"),
+        docvars(toks2_ext, "match"),
         c("1", NA, "1", "2")
     )
     
@@ -328,7 +328,7 @@ test_that("min_ntoken and max_ntoken work", {
         c(a.1 = 10L, a.2 = 9L, b.1 = 10L, b.2 = 2L)
     )
     expect_identical(
-        docvars(toks3_ext, "pattern"),
+        docvars(toks3_ext, "match"),
         c("A 1", NA, "B 1", NA)
     )
     

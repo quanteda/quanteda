@@ -34,7 +34,7 @@
 #'   texts found between boundaries.
 #'
 #'   The pattern itself will be saved as a new document variable named
-#'   `pattern`.  This is most useful when segmenting a text according to
+#'   `match`.  This is most useful when segmenting a text according to
 #'   tags such as names in a transcript, section titles, or user-supplied
 #'   annotations.  If the beginning of the file precedes a pattern match, then
 #'   the extracted text will have a `NA` for the extracted `pattern`
@@ -138,7 +138,7 @@ corpus_segment.corpus <- function(x, pattern = "##*",
     }
     docvars <- reshape_docvars(docvars, temp[["docnum"]], drop_docid = FALSE)
     if (extract_pattern)
-        docvars[["pattern"]] <- temp[["pattern"]]
+        docvars[["match"]] <- temp[["match"]]
 
     build_corpus(
         temp[["text"]],
@@ -290,7 +290,7 @@ segment_texts <- function(x, pattern = NULL, valuetype = "regex",
             txt <- stri_sub(x, pos[, 2] + 1L, -1L)
         }
         result <- data.frame(text = stri_trim_both(txt),
-                             pattern = stri_sub(x, pos[, 1], pos[, 2]),
+                             match = stri_sub(x, pos[, 1], pos[, 2]),
                              docnum = rep(seq_along(n), n),
                              stringsAsFactors = FALSE)
     } else {
@@ -300,7 +300,7 @@ segment_texts <- function(x, pattern = NULL, valuetype = "regex",
     }
     result$docnum <- rep(seq_along(n), n)
     if (extract_pattern) {
-        result <- result[!is.na(result$pattern), ]
+        result <- result[!is.na(result$match), ]
     } else {
         if (omit_empty)
             result <- result[!is.na(result$text), ]
