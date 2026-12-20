@@ -6,7 +6,8 @@ inst/doc/quickstart.html    linguist-generated
 
 # Source files
 # ============
-*.Rdata     text
+*.Rdata     binary
+*.rda       binary
 *.rdb       binary
 *.rds       binary
 *.Rd        text
