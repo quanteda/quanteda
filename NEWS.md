@@ -12,6 +12,9 @@
   document variable to `NA`, rather than to an empty string, for segments with
   no extracted delimiter. (#2519)
 
+* Constructing `tokens_xptr` objects is faster because the C++ code now moves,
+  rather than copies, newly created tokens and types. (#2535)
+
 ## Bug fixes
 
 * `tokens_segment()` no longer fails with `extract_pattern = TRUE` when patterns
