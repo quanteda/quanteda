@@ -8,6 +8,15 @@
   positionally. A logical value in the former `use_docvars` position now
   triggers a warning. (#2519)
 
+* With `extract_pattern = TRUE`, `tokens_segment()` now sets the `pattern`
+  document variable to `NA`, rather than to an empty string, for segments with
+  no extracted delimiter. (#2519)
+
+## Bug fixes
+
+* `tokens_segment()` no longer fails with `extract_pattern = TRUE` when patterns
+  of different lengths match at the same position. (#2519)
+
 # quanteda 4.5.1
 
 ## Bug fixes
@@ -17,6 +26,8 @@
 * Fixed a bug in `tokens()` when the object's concatenator is an empty character. 
 
 * Fixed a bug to create a redundant copy of `tokens_xptr` when `dfm` is constructed.
+
+* Fixed bugs in `fcm()` that lead to wrong feature names in rare conditions.
 
 ## Changes and additions
 
