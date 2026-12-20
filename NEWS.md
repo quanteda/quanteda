@@ -1,10 +1,35 @@
 # quanteda 4.6.0
 
-## Changes and additions
+## Breaking changes
 
-* The result of `as.character.tokens()` chanced from a character vector of individual tokens 
-  to a character vector of concatenated tokens for each document (#2494). Run 
-  `unlist(x, use.names = FALSE)` to obtain the previous results.
+* `as.character()` for `tokens` and `tokens_xptr` objects now returns one
+  string per document, formed by joining the tokens of each document, instead
+  of a single vector of all tokens across documents. (#2494)
+
+    ```r
+    toks <- tokens(c(d1 = "a b c", d2 = "d e"))
+
+    # before 4.6.0
+    as.character(toks)
+    ## [1] "a" "b" "c" "d" "e"
+
+    # from 4.6.0
+    as.character(toks)
+    ##      d1      d2
+    ## "a_b_c"   "d_e"
+    ```
+
+    Existing code will not error but will produce a different result, for
+    instance when the output is used as a `pattern` for `tokens_select()` or
+    `tokens_remove()`. Use `unlist(toks, use.names = FALSE)` to obtain the
+    previous result.
+
+    Tokens are joined using the new `concatenator` argument, which defaults to
+    the concatenator of the object (`concat(x)`, usually `"_"`); use
+    `concatenator = " "` to join with spaces. The result is named by document
+    unless `use.names = FALSE`, an argument that keeps its existing position.
+    Joining tokens does not restore the whitespace or the placement of
+    punctuation in the original text.
 
 # quanteda 4.5.1
 

@@ -20,31 +20,31 @@ as.list.tokens <- function(x, ...) {
 }
 
 #' @rdname as.tokens
-#' @param concatenator a character to concatenate tokens.
-#' @param use_names if `TRUE`, returns a character vector with [docnames]. 
-#' @return `as.character` converts a [tokens] object to a character vector by 
-#'   concatenate tokens with the `concatenator`.
+#' @param use.names logical; if `TRUE`, name the elements of the result using
+#'   the [docnames] of `x`.
+#' @param concatenator for `as.character()`, the character used to join the
+#'   tokens within each document.  Defaults to the concatenator of `x`; see
+#'   [concat()].
+#' @return `as.character` converts a [tokens] object to a character vector with
+#'   one element per document, formed by joining the tokens of each document
+#'   with `concatenator`.  Documents without tokens become empty strings, and
+#'   an object with no documents returns `character()`.  Joining tokens does not
+#'   restore the whitespace or the placement of punctuation in the original
+#'   text.
+#'
+#'   Before quanteda 4.6, `as.character()` returned a single vector of all
+#'   tokens across documents.  Use `unlist(x, use.names = FALSE)` to obtain
+#'   that result.
 #' @method as.character tokens
 #' @export
-as.character.tokens <- function(x, concatenator = concat(x), use_names = TRUE, ...) {
-    
-    # trap old argument
-    args <- list(...)
-    if ("use.names" %in% names(args)) {
-        .Deprecated(msg = "The `use.names` argument is deprecated in quanteda v4.6, use `use_names` instead")
-        use_names <- args$use.names
-    } else if (is.logical(concatenator)) {
-        .Deprecated(msg = "The `use.names` argument is deprecated in quanteda v4.6, use `use_names` instead")
-        concatenator <- concat(x)
-        use_name <- concatenator
-    }
-    
-    concatenator <- check_character(concatenator, min_len = 1, max_len = 1)
-    use_names <- check_logical(use_names)
+as.character.tokens <- function(x, use.names = TRUE, concatenator = concat(x), ...) {
+    x <- as.tokens(x)
+    use.names <- check_logical(use.names)
+    concatenator <- check_character(concatenator)
     if (ndoc(x) == 0)
         return(character())
-    result <- sapply(x, paste0, collapse = concatenator)
-    if (!use_names)
+    result <- vapply(as.list(x), paste0, character(1), collapse = concatenator)
+    if (!use.names)
         names(result) <- NULL
     return(result)
 }

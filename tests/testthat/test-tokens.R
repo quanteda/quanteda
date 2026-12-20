@@ -1338,48 +1338,104 @@ test_that("normalize is working (#2480)", {
 })
 
 test_that("as.character() is working (#2494)", {
-    
+
     toks1 <- tokens(c("A aa aaa.", "B bb b b."))
-    expect_identical(
-        as.character(toks1),
-        c(text1 = "A_aa_aaa_.", text2 = "B_bb_b_b_.")
-    )    
-    expect_identical(
-        as.character(toks1, concatenator = " "),
-        c(text1 = "A aa aaa .", text2 = "B bb b b .")
-    )
-    expect_identical(
-        as.character(toks1, use_names = FALSE),
-        c("A_aa_aaa_.", "B_bb_b_b_.")
-    )
-    lifecycle::expect_deprecated(
-        as.character(toks1, use.names = TRUE),
-        "The `use.names` argument is deprecated in quanteda v4.6, use `use_names` instead",
-        fixed = TRUE
-    )
-    expect_identical(
-        suppressWarnings(as.character(toks1, use.names = FALSE)),
-        as.character(toks1, use_names = FALSE)
-    )
-    lifecycle::expect_deprecated(
-        as.character(toks1, TRUE),
-        "The `use.names` argument is deprecated in quanteda v4.6, use `use_names` instead",
-        fixed = TRUE
-    )
-    expect_identical(
-        suppressWarnings(as.character(toks1, TRUE)),
-        as.character(toks1)
-    )
-    
     toks2 <- tokens(c("A aa aaa.", "B bb b b."), concatenator = " ")
-    expect_identical(
-        as.character(toks2),
-        c(text1 = "A aa aaa .", text2 = "B bb b b .")
-    )
-    
+    toks3 <- tokens(c(d1 = "a b", d2 = "", d3 = "c"))
+
+    for (xptr in c(FALSE, TRUE)) {
+        x1 <- if (xptr) as.tokens_xptr(toks1) else toks1
+        x2 <- if (xptr) as.tokens_xptr(toks2) else toks2
+        x3 <- if (xptr) as.tokens_xptr(toks3) else toks3
+
+        expect_identical(
+            as.character(x1),
+            c(text1 = "A_aa_aaa_.", text2 = "B_bb_b_b_.")
+        )
+        expect_identical(
+            as.character(x1, concatenator = " "),
+            c(text1 = "A aa aaa .", text2 = "B bb b b .")
+        )
+        # default concatenator is taken from the object
+        expect_identical(
+            as.character(x2),
+            c(text1 = "A aa aaa .", text2 = "B bb b b .")
+        )
+
+        # use.names, named and positional
+        expect_identical(
+            as.character(x1, use.names = TRUE),
+            as.character(x1)
+        )
+        expect_identical(
+            as.character(x1, TRUE),
+            as.character(x1)
+        )
+        expect_identical(
+            as.character(x1, use.names = FALSE),
+            c("A_aa_aaa_.", "B_bb_b_b_.")
+        )
+        expect_identical(
+            as.character(x1, FALSE),
+            c("A_aa_aaa_.", "B_bb_b_b_.")
+        )
+        expect_identical(
+            as.character(x1, FALSE, " "),
+            c("A aa aaa .", "B bb b b .")
+        )
+
+        # empty documents
+        expect_identical(
+            as.character(x3),
+            c(d1 = "a_b", d2 = "", d3 = "c")
+        )
+
+        # no documents
+        expect_identical(
+            as.character(x1[0]),
+            character()
+        )
+        expect_identical(
+            as.character(x1[0], use.names = FALSE),
+            character()
+        )
+    }
+
     expect_identical(
         as.character(as.tokens(list())),
         character()
+    )
+
+    # the previous result remains available
+    expect_identical(
+        unlist(toks1, use.names = FALSE),
+        c("A", "aa", "aaa", ".", "B", "bb", "b", "b", ".")
+    )
+
+    expect_error(
+        as.character(toks1, use.names = NA),
+        "The value of use.names cannot be NA"
+    )
+    expect_error(
+        as.character(toks1, concatenator = c("_", " ")),
+        "The length of concatenator must be 1"
+    )
+})
+
+test_that("as.character() works with pre-v2 tokens objects (#2494)", {
+    load("../data/pre_v2_objects/data_tokens_pre2.rda")
+    expect_identical(
+        as.character(data_tokens_pre2),
+        as.character(as.tokens(data_tokens_pre2))
+    )
+    expect_identical(
+        names(as.character(data_tokens_pre2)),
+        docnames(as.tokens(data_tokens_pre2))
+    )
+    expect_identical(
+        unname(lengths(strsplit(as.character(data_tokens_pre2, concatenator = "\u0001"),
+                                "\u0001", fixed = TRUE))),
+        unname(ntoken(as.tokens(data_tokens_pre2)))
     )
 })
 
