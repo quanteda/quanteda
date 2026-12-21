@@ -185,6 +185,7 @@ summary_corpus <- function(x) {
                     s$ndocvar, inflect("docvar", s$ndocvar),
                     prepend = line)
     wrap(paste0(line, "."))
+    return(s)
 }
 
 summary_tokens <- function(x) {
@@ -206,6 +207,7 @@ summary_tokens <- function(x) {
                     s$ndocvar, inflect("docvar", s$ndocvar),
                     prepend = line)
     wrap(paste0(line, "."))
+    return(s)
 }
 
 summary_dfm <- function(x) {
@@ -220,6 +222,7 @@ summary_dfm <- function(x) {
                     s$ndocvar, inflect("docvar", s$ndocvar),
                     prepend = line)
     wrap(paste0(line, "."))
+    return(s)
 }
 
 summary_fcm <- function(x) {
@@ -229,5 +232,6 @@ summary_fcm <- function(x) {
              s$nocc, inflect("co-occurrence", s$nocc),
              format_sparsity(s$spar))
     )
+    return(s)
 }
 
