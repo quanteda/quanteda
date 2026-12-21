@@ -420,6 +420,7 @@ test_that("dfm_group() verbose messages work", {
         dfm_group(dfmat, groups = grp, verbose = TRUE),
         "Returning .* documents x .* features \\(.* occurrences, .* sparsity\\) from dfm_group\\(\\)"
     )
+    rlang::local_options(quanteda_verbose = TRUE)
     expect_silent(
         dfm_group(dfmat, groups = grp, verbose = FALSE)
     )
