@@ -31,8 +31,7 @@ TokensPtr cpp_tokens_combine(TokensPtr xptr1,
     std::size_t H = xptr2->texts.size(); 
     
     if (H == 0) return xptr1;
-    if (G == 0) return xptr2;
-        
+
     std::size_t offset = 0;
     xptr1->texts.resize(G + H);
     if (xptr1->types != xptr2->types) {

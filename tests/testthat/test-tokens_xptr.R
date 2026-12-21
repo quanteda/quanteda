@@ -87,6 +87,19 @@ test_that("c works on xtokens", {
     )
 })
 
+test_that("combining tokens_xptr objects leaves both inputs unchanged (#2536)", {
+  x <- tokens(c(d1 = "a b"), xptr = TRUE)
+  y <- tokens(c(d2 = "b c"), xptr = TRUE)
+  before_x <- as.tokens(x)
+  before_y <- as.tokens(y)
+
+  result <- c(x, y)
+
+  expect_identical(as.list(result), list(d1 = c("a", "b"), d2 = c("b", "c")))
+  expect_identical(as.tokens(x), before_x)
+  expect_identical(as.tokens(y), before_y)
+})
+
 test_that("operations on copied xtokens do not affect the original xtokens", {
     expect_identical(
         as.list(as.tokens(tokens_subset(as.tokens_xptr(toks), Party == "Republican"))),
