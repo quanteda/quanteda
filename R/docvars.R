@@ -134,8 +134,16 @@ make_docvars <- function(n, docname = NULL, unique = TRUE, drop_docid = TRUE) {
 #' @param i numeric or logical vector for subsetting rows
 subset_docvars <- function(x, i = NULL) {
     if (is.null(i)) return(x)
-    data.frame(lapply(x, function(x) x[i]), check.rows = FALSE,
-               check.names = FALSE, fix.empty.names = FALSE)
+    # subset each column directly, which is much faster than `[.data.frame`;
+    # matrix and data.frame columns are subsetted by row
+    result <- lapply(x, function(y) {
+        if (length(dim(y)) == 2L) y[i, , drop = FALSE] else y[i]
+    })
+    n <- if (length(result)) NROW(result[[1]]) else 0L
+    # build the data.frame by hand, as data.frame() splits list columns
+    attr(result, "row.names") <- .set_row_names(n)
+    class(result) <- "data.frame"
+    return(result)
 }
 
 #' Internal function to duplicate docvar rows
