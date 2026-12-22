@@ -21,18 +21,30 @@ test_that("make_docvars() works", {
     expect_error(quanteda:::make_docvars(n = 1.4))
     expect_error(quanteda:::make_docvars(3L, docname = c("A", "B", "B")))
 
-    docvar4 <- quanteda:::make_docvars(5L, c("A", "A", "B", "B", "C"),
-                                       unique = FALSE)
-    expect_equal(docvar4[["docname_"]], c("A.1", "A.2", "B.1", "B.2", "C.1"))
-    expect_equal(docvar4[["segid_"]], c(1, 2, 1, 2, 1))
-    docvar5 <- quanteda:::make_docvars(5L, c("A", "B", "B", "A", "C"),
-                                       unique = FALSE)
-    expect_equal(docvar5[["docname_"]], c("A.1", "B.1", "B.2", "A.2", "C.1"))
-    expect_equal(docvar5[["segid_"]], c(1, 1, 2, 2, 1))
-    docvar6 <- quanteda:::make_docvars(5L, c("A", "A", "B", "B", "C"), 
+    docvar6 <- quanteda:::make_docvars(5L, c("A", "A", "B", "B", "C"),
                                        unique = FALSE)
     expect_equal(docvar6[["docname_"]], c("A.1", "A.2", "B.1", "B.2", "C.1"))
+    expect_equal(levels(docvar6[["docid_"]]), c("A", "B", "C"))
     expect_equal(docvar6[["segid_"]], c(1, 2, 1, 2, 1))
+    
+    docvar7 <- quanteda:::make_docvars(5L, c("A", "B", "B", "A", "C"),
+                                       unique = FALSE)
+    expect_equal(docvar7[["docname_"]], c("A.1", "B.1", "B.2", "A.2", "C.1"))
+    expect_equal(levels(docvar7[["docid_"]]), c("A", "B", "C"))
+    expect_equal(docvar7[["segid_"]], c(1, 1, 2, 2, 1))
+    
+    docvar8 <- quanteda:::make_docvars(5L, c("A", "A", "B", "B", "C"), 
+                                       unique = FALSE)
+    expect_equal(docvar8[["docname_"]], c("A.1", "A.2", "B.1", "B.2", "C.1"))
+    expect_equal(levels(docvar8[["docid_"]]), c("A", "B", "C"))
+    expect_equal(docvar8[["segid_"]], c(1, 2, 1, 2, 1))
+    
+    docvar9 <- quanteda:::make_docvars(3L, docname = factor(c("A", "B", "B"),
+                                                            levels = c("A", "B", "C")),
+                                       unique = FALSE, drop_docid = TRUE)
+    expect_equal(docvar9[["docname_"]], c("A.1", "B.1", "B.2"))
+    expect_equal(levels(docvar9[["docid_"]]), c("A", "B"))
+    expect_equal(docvar9[["segid_"]], c(1, 1, 2))
 
 })
 

@@ -95,8 +95,11 @@ make_docvars <- function(n, docname = NULL, unique = TRUE, drop_docid = TRUE) {
         stopifnot(n == length(docname))
         if (is.factor(docname)) {
             levels(docname) <- stri_trans_nfc(levels(docname))
-            if (drop_docid)
+            if (drop_docid) {
                 docid_ <- droplevels(docname)
+            } else {
+                docid_ <- docname
+            }
         } else {
             docname <- stri_trans_nfc(as.character(docname))
             docid_ <- factor(docname, levels = unique(docname))
