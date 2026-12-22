@@ -125,8 +125,9 @@ rebuild_tokens <- function(x, attrs) {
               docvars = attrs[["docvars"]],
               meta = attrs[["meta"]],
               class = union(attrs[["class"]], "tokens"),
-              # drop extra attributes from tokens_segment
+              # drop extra attributes from tokens_segment and tokens_context
               documents = NULL,
+              index = NULL,
               matches = NULL)
 }
 

@@ -90,7 +90,7 @@ kwic.tokens_xptr <- function(x, pattern = NULL, window = 5,
     case_insensitive <- check_logical(case_insensitive)
 
     if (is.null(pattern) && is.null(index))
-        stop("Either pattten or index must be provided\n", call. = FALSE)
+        stop("Either pattern or index must be provided\n", call. = FALSE)
     if (!is.null(pattern)) {
         index <- index(x, pattern = pattern, valuetype = valuetype,
                        case_insensitive = case_insensitive)

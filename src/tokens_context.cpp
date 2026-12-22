@@ -16,8 +16,8 @@ Text context(const Text &tokens, int from, int to){
 }
 
 /* 
- * Function to create toekns_context
- * @used kwic()
+ * Function to extract contexts of keywords as documents
+ * @used tokens_context()
  * @creator Kohei Watanabe
  * @param documents_ document index 
  * @param pos_from_ starting position of keywords (1-based)
