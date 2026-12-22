@@ -33,14 +33,28 @@ test_that("docnames are character", {
     txt <- c("a b c", "d e f", "h i j")
     corp <- corpus(txt)
     docnames(corp) <- c(1, 5, 9)
+    expect_error(
+        docnames(corp) <- c(1, NA, 9),
+        "docnames cannot not be NA"
+    )
     expect_identical(attr(corp, "names"), c("1", "5", "9"))
     expect_identical(attr(corp, "docvars")[["docname_"]], c("1", "5", "9"))
+    
     toks <- tokens(corp)
     docnames(toks) <- c(2, 3, 7)
+    expect_error(
+        docnames(toks) <- c(1, NA, 9),
+        "docnames cannot not be NA"
+    )
     expect_identical(attr(toks, "names"), c("2", "3", "7"))
     expect_identical(attr(toks, "docvars")[["docname_"]], c("2", "3", "7"))
+    
     dfmat <- dfm(toks)
     docnames(dfmat) <- c(4, 8, 0)
+    expect_error(
+        docnames(dfmat) <- c(1, NA, 9),
+        "docnames cannot not be NA"
+    )
     expect_identical(dfmat@Dimnames$docs, c("4", "8", "0"))
     expect_identical(attr(dfmat, "docvars")[["docname_"]], c("4", "8", "0"))
 })

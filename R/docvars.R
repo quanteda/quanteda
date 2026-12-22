@@ -90,6 +90,8 @@ make_docvars <- function(n, docname = NULL, unique = TRUE, drop_docid = TRUE) {
         docname <- paste0(quanteda_options("base_docname"), seq_len(n))
         docid_ <- factor(docname, levels = unique(docname))
     } else {
+        if (any(is.na(docname)))
+          stop("docnames cannot not be NA")
         stopifnot(n == length(docname))
         if (is.factor(docname)) {
             levels(docname) <- stri_trans_nfc(levels(docname))
