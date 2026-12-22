@@ -45,6 +45,13 @@ test_that("make_docvars() works", {
     expect_equal(docvar9[["docname_"]], c("A.1", "B.1", "B.2"))
     expect_equal(levels(docvar9[["docid_"]]), c("A", "B"))
     expect_equal(docvar9[["segid_"]], c(1, 1, 2))
+    
+    docvar10 <- quanteda:::make_docvars(3L, docname = factor(c("A", "B", "B"),
+                                                             levels = c("A", "B", "C")),
+                                        unique = FALSE, drop_docid = FALSE)
+    expect_equal(docvar10[["docname_"]], c("A.1", "B.1", "B.2"))
+    expect_equal(levels(docvar10[["docid_"]]), c("A", "B", "C"))
+    expect_equal(docvar10[["segid_"]], c(1, 1, 2))
 
 })
 
@@ -79,7 +86,59 @@ test_that("reshape_docvars() works", {
         c("doc1.1", "doc1.2", "doc1.3", "doc1.4")
     )
 })
+
+test_that("subset_docvars() works", {
     
+    docvar <- data.frame("docname_" = c("doc1", "doc2", "doc3"),
+                         "docid_" = factor(c("doc1", "doc2", "doc3")),
+                         "segid_" = rep(1L, 3),
+                         "num" = c(10, 20, 30),
+                         "date" = as.Date("2020-01-01") + 0:2,
+                         "fct" = factor(c("a", "b", "a")),
+                         stringsAsFactors = FALSE)
+    docvar$mat <- matrix(1:6, nrow = 3)
+    docvar$lis <- list(1:3, "a", NULL)
+    
+    expect_identical(quanteda:::subset_docvars(docvar), docvar)
+    
+    # same result as subsetting rows of the data.frame
+    index <- list(c(1, 3), c(3, 1), c(2, 2, 3), 2, c(TRUE, FALSE, TRUE), 
+                  -1, integer())
+    for (i in index) {
+        docvar_sub <- docvar[i, , drop = FALSE]
+        rownames(docvar_sub) <- NULL
+        expect_identical(quanteda:::subset_docvars(docvar, i), docvar_sub)
+    }
+})
+
+test_that("subsetting keeps matrix and list docvars", {
+    
+    dat <- data.frame(num = 1:4)
+    dat$mat <- matrix(1:8, nrow = 4)
+    dat$lis <- list(1:3, 4L, 5:6, "a")
+    corp <- corpus(c("a b", "c d", "e f", "g h"), docvars = dat)
+    toks <- tokens(corp)
+    xtoks <- as.tokens_xptr(toks)
+    dfmat <- dfm(toks)
+    
+    # subset
+    dat_sub <- dat[c(1, 3), ]
+    rownames(dat_sub) <- NULL
+    expect_identical(docvars(corp[c(1, 3)]), dat_sub)
+    expect_identical(docvars(toks[c(1, 3)]), dat_sub)
+    expect_identical(docvars(xtoks[c(1, 3)]), dat_sub)
+    expect_identical(docvars(dfmat[c(1, 3), ]), dat_sub)
+    expect_identical(docvars(corpus_subset(corp, num %in% c(1, 3))), dat_sub)
+    
+    # duplicate
+    dat_dup <- dat[c(3, 3, 1), ]
+    rownames(dat_dup) <- NULL
+    expect_identical(docvars(corp[c(3, 3, 1)]), dat_dup)
+    expect_identical(docvars(toks[c(3, 3, 1)]), dat_dup)
+    expect_identical(docvars(xtoks[c(3, 3, 1)]), dat_dup)
+    expect_identical(docvars(dfmat[c(3, 3, 1), ]), dat_dup)
+})
+
 
 test_that("upgrade_docvars() works", {
     docvar1 <- data.frame()

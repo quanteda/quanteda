@@ -130,6 +130,14 @@ test_that("cpp_get_segid() is working", {
     cpp_get_segid(c(4, 1, 1, 8, 4)),
     c(1, 1, 2, 1, 2)
   )
+  expect_identical(
+    cpp_get_segid(integer()),
+    integer()
+  )
+  expect_identical(
+    cpp_get_segid(factor(character())),
+    integer()
+  )
   expect_error(
     cpp_get_segid(c(1, 2, NA)),
     "Invalid docid"
