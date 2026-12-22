@@ -120,6 +120,35 @@ test_that("is_pre2 can detect docvars failed to upgrade (#2097)", {
     
 })
 
+test_that("cpp_get_segid() is working", {
+  
+  expect_equal(
+    cpp_get_segid(c(2, 1, 1, 3, 2)),
+    c(1, 1, 2, 1, 2)
+  )
+  expect_equal(
+    cpp_get_segid(c(4, 1, 1, 8, 4)),
+    c(1, 1, 2, 1, 2)
+  )
+  expect_identical(
+    cpp_get_segid(integer()),
+    integer()
+  )
+  expect_identical(
+    cpp_get_segid(factor(character())),
+    integer()
+  )
+  expect_error(
+    cpp_get_segid(c(1, 2, NA)),
+    "Invalid docid"
+  )
+  
+  expect_error(
+    cpp_get_segid(c(1, -2, 3)),
+    "Invalid docid"
+  )
+})
+
 test_that("info_tbb() is working", {
     lis <- info_tbb()
     expect_equal(names(lis), c("enabled", "max_threads"))

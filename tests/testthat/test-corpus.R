@@ -131,8 +131,27 @@ test_that("corpus constructors works for kwic", {
 
 test_that("test corpus constructors works for character", {
 
-    expect_that(corpus(data_char_ukimmig2010), is_a("corpus"))
-
+    expect_s3_class(
+        corpus(data_char_ukimmig2010), 
+        "corpus"
+    )
+    
+    expect_equivalent(
+        as.character(corpus(c(doc1 = "This is doc1", doc2 = "Thhis is doc2"))),
+        c(doc1 = "This is doc1", doc2 = "Thhis is doc2")
+    )
+  
+    expect_equivalent(
+        as.character(corpus(c(doc1 = "This is doc1", doc2 = "Thhis is doc2"), 
+                     docnames = c("text1", "text2"))),
+        c(text1 = "This is doc1", text2 = "Thhis is doc2")
+    )
+    
+    expect_error(
+        corpus(c(doc1 = "This is doc1", doc2 = "Thhis is doc2"), 
+               docnames = c("text1", NA)),
+        "docnames cannot not be NA"
+    )
 })
 
 test_that("test corpus constructors works for data.frame", {
