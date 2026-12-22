@@ -14,3 +14,4 @@ subset_docvars(x, i = NULL)
 \description{
 Internal function to subset docvar rows
 }
+\keyword{internal}

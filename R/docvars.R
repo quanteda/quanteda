@@ -132,6 +132,7 @@ make_docvars <- function(n, docname = NULL, unique = TRUE, drop_docid = TRUE) {
 #' Internal function to subset docvar rows
 #' @param x docvar data.frame
 #' @param i numeric or logical vector for subsetting rows
+#' @keywords internal
 subset_docvars <- function(x, i = NULL) {
     if (is.null(i)) return(x)
     # subset each column directly, which is much faster than `[.data.frame`;
@@ -146,7 +147,7 @@ subset_docvars <- function(x, i = NULL) {
     return(result)
 }
 
-#' Internal function to duplicate docvar rows
+#' Internal function to subset or duplicate docvar rows
 #' @param x docvar data.frame
 #' @param i numeric or logical vector for subsetting/duplicating rows
 #' @inheritParams make_docvars
@@ -165,8 +166,6 @@ reshape_docvars <- function(x, i = NULL, unique = FALSE, drop_docid = TRUE) {
                 x[["segid_"]] <- ave(x[["segid_"]], x[["docid_"]], 
                                      FUN = function(y) rank(y, ties.method = "first"))
             } else {
-                #x[["segid_"]] <- ave(rep(1L, length(x[["segid_"]])), x[["docid_"]], 
-                #                     FUN = cumsum)
                 x[["segid_"]] <- cpp_get_segid(x[["docid_"]])
             }
             x[["docname_"]] <- paste0(x[["docid_"]], ".", x[["segid_"]])
