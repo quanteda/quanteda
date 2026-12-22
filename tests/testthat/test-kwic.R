@@ -227,7 +227,7 @@ test_that("test that kwic works with index", {
   expect_identical(kiwc_idx3, kwic_pat3)
   
   expect_error(kwic(toks),
-               "Either pattten or index must be provided")
+               "Either pattern or index must be provided")
   expect_error(kwic(toks, index = data.frame(1:5)),
                "Invalid index object")
 })

@@ -2,6 +2,7 @@
 
 ## Changes and additions
 
+* Added `tokens_context()` to extract contexts of matches more efficiently. 
 * `tokens_segment()` now accepts `min_ntoken` to skip early pattern boundaries
   and `max_ntoken` to split by length even when no pattern matches. Pass
   `use_docvars` and `verbose` by name in calls that previously supplied them

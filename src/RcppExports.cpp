@@ -166,6 +166,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_tokens_context
+TokensPtr cpp_tokens_context(TokensPtr xptr, const IntegerVector documents_, const IntegerVector pos_from_, const IntegerVector pos_to_, const int window, const int thread);
+RcppExport SEXP _quanteda_cpp_tokens_context(SEXP xptrSEXP, SEXP documents_SEXP, SEXP pos_from_SEXP, SEXP pos_to_SEXP, SEXP windowSEXP, SEXP threadSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< TokensPtr >::type xptr(xptrSEXP);
+    Rcpp::traits::input_parameter< const IntegerVector >::type documents_(documents_SEXP);
+    Rcpp::traits::input_parameter< const IntegerVector >::type pos_from_(pos_from_SEXP);
+    Rcpp::traits::input_parameter< const IntegerVector >::type pos_to_(pos_to_SEXP);
+    Rcpp::traits::input_parameter< const int >::type window(windowSEXP);
+    Rcpp::traits::input_parameter< const int >::type thread(threadSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_tokens_context(xptr, documents_, pos_from_, pos_to_, window, thread));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_tokens_group
 TokensPtr cpp_tokens_group(TokensPtr xptr, List groups_, const int thread);
 RcppExport SEXP _quanteda_cpp_tokens_group(SEXP xptrSEXP, SEXP groups_SEXP, SEXP threadSEXP) {
@@ -577,6 +593,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_quanteda_cpp_tokens_chunk", (DL_FUNC) &_quanteda_cpp_tokens_chunk, 4},
     {"_quanteda_cpp_tokens_combine", (DL_FUNC) &_quanteda_cpp_tokens_combine, 3},
     {"_quanteda_cpp_tokens_compound", (DL_FUNC) &_quanteda_cpp_tokens_compound, 9},
+    {"_quanteda_cpp_tokens_context", (DL_FUNC) &_quanteda_cpp_tokens_context, 6},
     {"_quanteda_cpp_tokens_group", (DL_FUNC) &_quanteda_cpp_tokens_group, 3},
     {"_quanteda_cpp_tokens_lookup", (DL_FUNC) &_quanteda_cpp_tokens_lookup, 8},
     {"_quanteda_cpp_tokens_match", (DL_FUNC) &_quanteda_cpp_tokens_match, 3},

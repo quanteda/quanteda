@@ -160,6 +160,20 @@ namespace quanteda{
         return token;
     }
     
+    inline std::string join_tokens(const std::vector<unsigned int> &tokens,
+                                   int from, int to,
+                                   const Types &types,
+                                   const std::string &delim = " ") {
+        
+        if (tokens.empty()) return "";
+        from = std::max(from, 0);
+        to = std::min(to + 1, (int)tokens.size());
+        if (from > to)
+            throw std::range_error("Invalid index");
+        Text context(tokens.begin() + from, tokens.begin() + to);
+        return join_strings(context, types, delim);
+    }
+    
     inline bool is_encoded(const String &delim_){
         if (delim_.get_encoding() > 0) {
             return true;
