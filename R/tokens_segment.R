@@ -8,7 +8,7 @@
 #' @inheritParams valuetype
 #' @inheritParams messages
 #' @param extract_pattern if `TRUE`, remove matched delimiters at segment
-#'   boundaries and save them in the `pattern` [document variable][docvars].
+#'   boundaries and save them in the `match` [document variable][docvars].
 #' @param pattern_position `"before"` associates a matched delimiter with the
 #'   following segment, as with a tag. `"after"` associates it with the
 #'   preceding segment, as with sentence punctuation.
@@ -23,13 +23,22 @@
 #' @keywords tokens
 #' @details
 #'   Use `min_ntoken` to suppress early pattern boundaries and `max_ntoken` to
-#'   force splits by length even when no pattern matches. The final segment of
+#'   force splits by length even when no pattern matches. Both limits apply to
+#'   the number of tokens in the segments returned: retained delimiters count
+#'   towards the length of the segment they belong to, while delimiters
+#'   extracted through `extract_pattern = TRUE` do not. The final segment of
 #'   each document may be shorter than `min_ntoken`.
 #'
-#'   Retained delimiters count towards the length of the segment they belong to.
-#'   Extracted delimiters are excluded from the output token count. When
-#'   `extract_pattern = TRUE`, the `match` document variable is `NA` for a
-#'   segment with no extracted delimiter.
+#'   When either limit is supplied, a match is used as a boundary only if the
+#'   segment that it ends has a length within the limits. A match that would
+#'   leave a segment too short or too long is not a boundary: it remains in the
+#'   text and is not extracted. A phrase longer than `max_ntoken` can therefore
+#'   be divided between segments, and no segment is empty. Without limits, every
+#'   match is a boundary, so extracting adjacent, leading, or trailing
+#'   delimiters can produce empty segments.
+#'
+#'   When `extract_pattern = TRUE`, the `match` document variable is `NA` for
+#'   a segment with no extracted delimiter.
 #' @seealso [tokens_chunk()] for chunking by token count with optional overlap,
 #'   and [corpus_segment()] for pattern-based segmentation of corpus text.
 #' @export
@@ -54,7 +63,7 @@
 #'                        pattern_position = "after", extract_pattern = TRUE,
 #'                        min_ntoken = 4, max_ntoken = 6)
 #' ntoken(segs)            # 4, 6, 1
-#' docvars(segs, "pattern") # ".", NA, NA
+#' docvars(segs, "match") # ".", NA, NA
 tokens_segment <- function(x, pattern,
                            valuetype = c("glob", "regex", "fixed"),
                            case_insensitive = TRUE,

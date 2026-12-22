@@ -128,7 +128,12 @@ test_that("tokens_context() works with index", {
     expect_equal(ndoc(tokens_context(toks, index = idx[0, ])), 0)
 
     expect_error(tokens_context(toks),
-                 "Either pattten or index must be provided")
+                 "Either pattern or index must be provided")
+    expect_warning(
+        ctx <- tokens_context(toks, pattern = "security", index = index(toks, "the")),
+        "index is ignored when pattern is provided"
+    )
+    expect_identical(as.list(ctx), as.list(tokens_context(toks, pattern = "security")))
     expect_error(tokens_context(toks, index = data.frame(1:5)),
                  "Invalid index object")
 })
@@ -180,4 +185,29 @@ test_that("tokens_context() handles empty documents and invalid arguments", {
     expect_error(tokens_context(toks, "b", window = -1))
     expect_error(tokens_context(toks, "b", window = "a"))
     expect_error(tokens_context(dfm(toks), "b"))
+})
+
+test_that("tokens_context() warns about unused arguments", {
+    toks <- tokens(c(d1 = "a b c d e"))
+    expect_warning(
+        tokens_context(toks, "c", windw = 1),
+        "windw argument is not used"
+    )
+    expect_warning(
+        tokens_context(as.tokens_xptr(toks), "c", windw = 1),
+        "windw argument is not used"
+    )
+})
+
+test_that("tokens_context() and tokens_segment() drop internal attributes", {
+    toks <- tokens(c(d1 = "a b c d e", d2 = "c x c"))
+    nms <- c("padding", "docvars", "meta", "class")
+    expect_setequal(
+        names(attributes(tokens_context(as.tokens_xptr(toks), "c", window = 1))),
+        nms
+    )
+    expect_setequal(
+        names(attributes(tokens_segment(as.tokens_xptr(toks), "c"))),
+        nms
+    )
 })

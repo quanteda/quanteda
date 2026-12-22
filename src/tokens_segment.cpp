@@ -2,61 +2,34 @@
 //#include "dev.h"
 using namespace quanteda;
 
-// begin & end position of boundaries, pattern matches 
+// begin & end position of pattern matches
 typedef std::pair<size_t, size_t> Bound;
 typedef std::vector<Bound> Bounds;
 
-// begin & end of new texts, begin & end of boundaries
+// begin & end of new texts, begin & end of the delimiters; all ends are
+// exclusive, and delimiters are empty (begin == end) for segments without them
 typedef std::tuple<int, int, int, int> Segment;
 typedef std::vector<Segment> Segments;
 
-Segments segment(const Text &tokens,
-                 UintParam &N,
-                 const std::vector<std::size_t> &spans,
-                 const SetNgrams &set_patterns,
-                 const bool &remove,
-                 const int &position,
-                 const size_t &min_size,
-                 const size_t &max_size){
+// segment at every pattern match, without limits on the lengths of segments
+Segments segment_pattern(const Text &tokens,
+                         UintParam &N,
+                         const std::vector<std::size_t> &spans,
+                         const SetNgrams &set_patterns,
+                         const bool &remove,
+                         const int &position){
     
     if (tokens.empty()) return {}; // return empty vector for empty text
     
-    //Rcout << "min_size = " << min_size  << " max_size = " << max_size << "\n";
-   
     Bounds bounds;
-    size_t i = (position == 1) ? 0 : min_size - 1;
-    size_t size = i + 1;
-    
-    while (i < tokens.size()) {
-        if (size >= max_size) {
-            //Rcout << "i: " << i  << " size: " << size << " (max_size)\n";
-            bounds.push_back(std::make_pair(i + 1, i + 1));
-            i += min_size;
-            size = min_size;
-            continue;
-        }
-        bool matched = false;
-        for (std::size_t span : spans) {
-            if (tokens.size() < i + span) continue;
+    for (std::size_t span : spans) { // substitution starts from the longest sequences
+        if (tokens.size() < span) continue;
+        for (size_t i = 0; i < tokens.size() - (span - 1); i++) {
             Ngram ngram(tokens.begin() + i, tokens.begin() + i + span);
             bool is_in = set_patterns.find(ngram) != set_patterns.end();
             if (is_in) {
-                //Rcout << "i: " << i  << " size: " << size << " span: " << span << " (pattern)\n";
                 bounds.push_back(std::make_pair(i, i + span));
-                if (remove) { 
-                    i += min_size + span; // add the size of pattern
-                } else {
-                    i += min_size;
-                }
-                size = min_size + 1; // skip the size of pattern
-                matched = true;
-                break;
-            } 
-        }
-        if (!matched) {
-            //Rcout << "i: " << i  << " size: " << size << "\n";
-            i++;
-            size++;
+            }
         }
     }
     
@@ -68,7 +41,7 @@ Segments segment(const Text &tokens,
     } 
     
     // sort by the starting positions
-    std::sort(bounds.begin(), bounds.end(), [](const std::pair<int,int> &left, const std::pair<int,int> &right) {
+    std::sort(bounds.begin(), bounds.end(), [](const Bound &left, const Bound &right) {
         return left.first < right.first;
     });
     
@@ -76,53 +49,116 @@ Segments segment(const Text &tokens,
         // preceded by delimiter
         if (0 < bounds.front().first) {
             segments.push_back(std::make_tuple(0, bounds.front().first, 0, 0)); // first segment
-            //Rcout << "segment first" << ": " << 0 << " " << bounds.front().first << "\n";
             N++;
         }
         for (size_t j = 0; j < bounds.size(); j++) {
-            //Rcout << "bound " << j << ": " << bounds[j].first << " " << bounds[j].second << "\n";
             int from = bounds[j].first; // first token of the match
             if (remove) {
                 from = bounds[j].second;
             }
-            int to = tokens.size(); // last token of the document
+            int to = tokens.size(); // end of the document
             if (j < bounds.size() - 1) {
                 to = bounds[j + 1].first;
             }
-            if (from == to) continue; // skip empty segments
-            //Rcout << "segment " << j << ": " << from << " " << to << "\n";
-            if (from < to && bounds[j].first < bounds[j].second) {
-                segments.push_back(std::make_tuple(from, to, bounds[j].first, bounds[j].second));
-            } else {
-                segments.push_back(std::make_tuple(from, to, 0, 0)); // boundary by max_len
-            }
+            to = std::max(from, to); // empty segment if matches overlap
+            segments.push_back(std::make_tuple(from, to, bounds[j].first, bounds[j].second));
             N++;
         }
     } else {
         // followed by delimiter
         for (size_t j = 0; j < bounds.size(); j++) {
-            //Rcout << "bound " << j << ": " << bounds[j].first << " " << bounds[j].second << "\n";
             int from = 0; // first token of the document
             if (j > 0) {
                 from = bounds[j - 1].second;
             }
-            int to = bounds[j].second; // last token of the match
+            int to = bounds[j].second; // end of the match
             if (remove) {
                 to = bounds[j].first;
             }
-            if (from == to) continue; // skip empty segments
-            //Rcout << "segment " << j << ": " << from << " " << to << "\n";
-            if (bounds[j].first < bounds[j].second) {
-                segments.push_back(std::make_tuple(from, to, bounds[j].first, bounds[j].second));
-            } else {
-                segments.push_back(std::make_tuple(from, to, 0, 0)); // boundary by max_len
-            }
+            to = std::max(from, to); // empty segment if matches overlap
+            segments.push_back(std::make_tuple(from, to, bounds[j].first, bounds[j].second));
             N++;
         }
         if (bounds.back().second < tokens.size()) {
             segments.push_back(std::make_tuple(bounds.back().second, tokens.size(), 0, 0)); // last segment
-            //Rcout << "segment last" << ": " << bounds.back().second << " " << tokens.size() << "\n";
             N++;
+        }
+    }
+    return segments;
+}
+
+// segment at pattern matches or by length, so that the number of tokens
+// retained in a segment is between min_size and max_size. Only the last segment
+// of a document can be shorter than min_size. Matches that cannot end a segment
+// within the limits are ignored and remain in the text.
+Segments segment_length(const Text &tokens,
+                        UintParam &N,
+                        const std::vector<std::size_t> &spans,
+                        const SetNgrams &set_patterns,
+                        const bool &remove,
+                        const int &position,
+                        const size_t &min_size,
+                        const size_t &max_size){
+    
+    if (tokens.empty()) return {}; // return empty vector for empty text
+    
+    const size_t n = tokens.size();
+    Segments segments;
+    size_t start = 0; // first token of the current segment
+    size_t delim_from = 0, delim_to = 0; // delimiter preceding the current segment
+    
+    while (start < n) {
+        
+        // find the first match that can end the current segment
+        bool matched = false;
+        size_t i = start; // first token of the match
+        size_t len = 0; // length of the current segment if it ends at the match
+        size_t span_match = 0;
+        for (; i < n && i - start <= max_size; i++) {
+            for (std::size_t span : spans) {
+                if (n < i + span) continue;
+                if (position == 1) {
+                    // preceded by delimiter
+                    len = i - start;
+                    // do not extract a delimiter at the end of the document
+                    if (remove && i + span == n) continue;
+                    // a delimiter can always begin a segment that has none
+                    bool begin = len == 0 && delim_from == delim_to;
+                    if (!begin && (len < min_size || max_size < len)) continue;
+                } else {
+                    // followed by delimiter
+                    len = remove ? i - start : i + span - start;
+                    if (len < min_size || max_size < len) continue;
+                }
+                Ngram ngram(tokens.begin() + i, tokens.begin() + i + span);
+                if (set_patterns.find(ngram) != set_patterns.end()) {
+                    matched = true;
+                    span_match = span;
+                    break;
+                }
+            }
+            if (matched) break;
+        }
+        
+        if (matched && position == 1) {
+            if (0 < len) {
+                segments.push_back(std::make_tuple(start, i, delim_from, delim_to));
+                N++;
+            }
+            delim_from = i;
+            delim_to = i + span_match;
+            start = remove ? delim_to : delim_from;
+        } else if (matched) {
+            segments.push_back(std::make_tuple(start, start + len, i, i + span_match));
+            N++;
+            start = i + span_match;
+        } else {
+            // split by length or take the rest of the document
+            size_t end = (max_size < n - start) ? start + max_size : n;
+            segments.push_back(std::make_tuple(start, end, delim_from, delim_to));
+            N++;
+            delim_from = delim_to = 0;
+            start = end;
         }
     }
     return segments;
@@ -139,7 +175,8 @@ Segments segment(const Text &tokens,
  * @param remove remove and save matched patterns if true
  * @param position determine position to split texts 1=before; 2=after
  * @param min_size minimum size of segments
- * @param max_size maximum size of segments
+ * @param max_size maximum size of segments; lengths are not limited if
+ *   min_size is one and max_size is the largest integer
  */
 
 // [[Rcpp::export]]
@@ -151,14 +188,23 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
                              const int max_size = 10000,
                              const int thread = -1) {
     
-    if (min_size == 0)
-        throw std::range_error("Invalid min_size");
-    if (max_size < min_size)
-        throw std::range_error("Invalid max_size");
     
     SetNgrams set_patterns;
     std::vector<std::size_t> spans = register_ngrams(patterns_, set_patterns);
     UintParam N(0);
+    
+    if (min_size < 1)
+        throw std::range_error("Invalid min_size");
+    if (max_size < min_size)
+        throw std::range_error("Invalid max_size");
+    
+    // segment only by patterns if the lengths are not limited
+    const bool limited = min_size > 1 || max_size < std::numeric_limits<int>::max();
+    auto segment_text = [&](const Text &tokens) {
+        if (limited)
+            return segment_length(tokens, N, spans, set_patterns, remove, position, min_size, max_size);
+        return segment_pattern(tokens, N, spans, set_patterns, remove, position);
+    };
     
     // dev::Timer timer;
     // dev::start_timer("Dictionary detect", timer);
@@ -169,13 +215,13 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
     arena.execute([&]{
         tbb::parallel_for(tbb::blocked_range<int>(0, H), [&](tbb::blocked_range<int> r) {
             for (int h = r.begin(); h < r.end(); ++h) {
-                temp[h] = segment(xptr->texts[h], N, spans, set_patterns, remove, position, min_size, max_size);
+                temp[h] = segment_text(xptr->texts[h]);
             }    
         });
     });
 #else
     for (std::size_t h = 0; h < H; h++) {
-        temp[h] = segment(xptr->texts[h], N, spans, set_patterns, remove, position, min_size, max_size);
+        temp[h] = segment_text(xptr->texts[h]);
     }
 #endif
     
@@ -192,13 +238,15 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
             Segment segment = segments[i];
 
             // extract text segments
-            if (0 <= std::get<0>(segment) && std::get<1>(segment) <= (int)text.size()) {
+            if (0 <= std::get<0>(segment) && std::get<0>(segment) <= std::get<1>(segment) && 
+                std::get<1>(segment) <= (int)text.size()) {
                 Text text_new(text.begin() + std::get<0>(segment), text.begin() + std::get<1>(segment));
                 texts_new[j] = text_new;
             }
             
             // extract matched patterns
-            if (remove && 0 <= std::get<2>(segment) && 0 <= std::get<3>(segment)) {
+            if (remove && 0 <= std::get<2>(segment) && std::get<2>(segment) < std::get<3>(segment) && 
+                std::get<3>(segment) <= (int)text.size()) {
                 matches[j] = join_tokens(text, std::get<2>(segment), std::get<3>(segment) - 1, xptr->types);
             }
             

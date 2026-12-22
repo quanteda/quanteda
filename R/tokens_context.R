@@ -1,10 +1,19 @@
-#' Extract tokens around matched patters as documents
+#' Extract tokens around matched patterns as documents
 #' 
-#' Match patterns in the same way as [kwic] and extract their contexts as text 
-#' segments. Matched tokens are saved in the `match` document variable.
+#' Match patterns in the same way as [kwic()] and extract their contexts as text
+#' segments, with one document for each match.
+#' @param x a [tokens] or [tokens_xptr] object
+#' @param window the number of tokens to extract on each side of the matched
+#'   tokens
+#' @param index an [index] object to specify the matches; ignored with a warning
+#'   if `pattern` is also provided
 #' @inheritParams kwic
 #' @inheritParams messages
-#' @return a [tokens] object with contexts of matched patterns as documents.
+#' @return An object of the same type as `x`, with the contexts of matched
+#'   patterns as documents. The document variables of the original documents are
+#'   copied to each context, and two document variables are added: `pattern`,
+#'   the pattern that was matched, and `match`, the matched tokens. Existing
+#'   document variables with these names are overwritten.
 #' @keywords tokens
 #' @export
 #' @examples
@@ -33,13 +42,17 @@ tokens_context.tokens_xptr <- function(x, pattern = NULL, window = 5,
                                        verbose = quanteda_options("verbose"),
                                        ...) {
     
+    check_dots(...)
+    
     window <- check_integer(window, 1, 1, 0)
     valuetype <- match.arg(valuetype)
     case_insensitive <- check_logical(case_insensitive)
     
     if (is.null(pattern) && is.null(index))
-        stop("Either pattten or index must be provided\n", call. = FALSE)
+        stop("Either pattern or index must be provided\n", call. = FALSE)
     if (!is.null(pattern)) {
+        if (!is.null(index))
+            warning("index is ignored when pattern is provided", call. = FALSE)
         index <- index(x, pattern = pattern, valuetype = valuetype,
                        case_insensitive = case_insensitive)
     } else if (!is.null(index)) {

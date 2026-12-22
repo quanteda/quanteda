@@ -2,7 +2,7 @@
 % Please edit documentation in R/tokens_context.R
 \name{tokens_context}
 \alias{tokens_context}
-\title{Extract tokens around matched patters as documents}
+\title{Extract tokens around matched patterns as documents}
 \usage{
 tokens_context(
   x,
@@ -16,12 +16,13 @@ tokens_context(
 )
 }
 \arguments{
-\item{x}{a character, \link{corpus}, or \link{tokens} object}
+\item{x}{a \link{tokens} or \link{tokens_xptr} object}
 
 \item{pattern}{a character vector, list of character vectors, \link{dictionary},
 or collocations object.  See \link{pattern} for details.}
 
-\item{window}{the number of context words to be displayed around the keyword}
+\item{window}{the number of tokens to extract on each side of the matched
+tokens}
 
 \item{valuetype}{the type of pattern matching: \code{"glob"} for "glob"-style
 wildcard expressions; \code{"regex"} for regular expressions; or \code{"fixed"} for
@@ -30,7 +31,8 @@ exact matching. See \link{valuetype} for details.}
 \item{case_insensitive}{logical; if \code{TRUE}, ignore case when matching a
 \code{pattern} or \link{dictionary} values}
 
-\item{index}{an \link{index} object to specify keywords}
+\item{index}{an \link{index} object to specify the matches; ignored with a warning
+if \code{pattern} is also provided}
 
 \item{verbose}{if \code{TRUE} print a summary of the object returned by the
 function: the number of documents and, depending on the object, the number
@@ -40,11 +42,15 @@ tokens includes paddings, but the number of features excludes them.}
 \item{...}{unused}
 }
 \value{
-a \link{tokens} object with contexts of matched patterns as documents.
+An object of the same type as \code{x}, with the contexts of matched
+patterns as documents. The document variables of the original documents are
+copied to each context, and two document variables are added: \code{pattern},
+the pattern that was matched, and \code{match}, the matched tokens. Existing
+document variables with these names are overwritten.
 }
 \description{
-Match patterns in the same way as \link{kwic} and extract their contexts as text
-segments. Matched tokens are saved in the \code{match} document variable.
+Match patterns in the same way as \code{\link[=kwic]{kwic()}} and extract their contexts as text
+segments, with one document for each match.
 }
 \examples{
 toks <- tokens(data_corpus_inaugural[1:8])
