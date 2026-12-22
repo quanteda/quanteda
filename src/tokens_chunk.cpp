@@ -67,7 +67,7 @@ TokensPtr cpp_tokens_chunk(TokensPtr xptr,
         }
     }
     
-    TokensObj *ptr_new = new TokensObj(chunks, xptr->types, xptr->recompiled);
+    TokensObj *ptr_new = new TokensObj(std::move(chunks), xptr->types, xptr->recompiled);
     TokensPtr xptr_new = TokensPtr(ptr_new, true);
     xptr_new.attr("index") = Rcpp::wrap(index);;
 

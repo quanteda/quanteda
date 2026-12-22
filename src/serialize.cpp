@@ -70,7 +70,7 @@ TokensPtr cpp_serialize(List texts_,
         types[it.second - 1] = it.first;
     }
     //dev::stop_timer("Serialize", timer);
-    TokensObj *ptr = new TokensObj(temp, types);
+    TokensObj *ptr = new TokensObj(std::move(temp), std::move(types));
     return TokensPtr(ptr, true);
 }
 

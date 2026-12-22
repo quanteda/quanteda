@@ -16,7 +16,7 @@ TokensPtr cpp_as_xptr(const List text_,
 
     Texts texts = Rcpp::as<Texts>(text_);
     Types types = Rcpp::as<Types>(types_);
-    TokensObj *ptr = new TokensObj(texts, types, true);
+    TokensObj *ptr = new TokensObj(std::move(texts), std::move(types), true);
     return TokensPtr(ptr, true);
 }
 
@@ -66,7 +66,7 @@ TokensPtr cpp_subset(TokensPtr xptr, IntegerVector index_) {
         }
         texts[i] = xptr->texts[index[i] - 1];
     }
-    TokensObj *ptr_new = new TokensObj(texts, xptr->types, xptr->recompiled);
+    TokensObj *ptr_new = new TokensObj(std::move(texts), xptr->types, xptr->recompiled);
     return TokensPtr(ptr_new, true);
 }
 

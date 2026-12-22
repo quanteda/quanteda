@@ -55,7 +55,7 @@ TokensPtr cpp_tokens_group(TokensPtr xptr,
     }
 #endif
     
-    TokensObj *ptr_new = new TokensObj(temp, xptr->types, xptr->recompiled);
+    TokensObj *ptr_new = new TokensObj(std::move(temp), xptr->types, xptr->recompiled);
     TokensPtr xptr_new = TokensPtr(ptr_new, true);
     return xptr_new;
 }
