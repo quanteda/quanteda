@@ -7,7 +7,7 @@
 NULL
 
 #' @rdname as.tokens
-#' @return `as.list` returns a simple list of characters from a
+#' @return `as.list` converts a [tokens] object to a list of tokens as characters.
 #'   [tokens] object.
 #' @method as.list tokens
 #' @export
@@ -20,13 +20,33 @@ as.list.tokens <- function(x, ...) {
 }
 
 #' @rdname as.tokens
-#' @param use.names logical; preserve names if `TRUE`.  For
-#'   `as.character` and `unlist` only.
-#' @return `as.character` returns a character vector from a
-#'   [tokens] object.
+#' @param use.names logical; if `TRUE`, name the elements of the result using
+#'   the [docnames] of `x`.
+#' @param concatenator for `as.character()`, the character used to join the
+#'   tokens within each document.  Defaults to the concatenator of `x`; see
+#'   [concat()].
+#' @return `as.character` converts a [tokens] object to a character vector with
+#'   one element per document, formed by joining the tokens of each document
+#'   with `concatenator`.  Documents without tokens become empty strings, and
+#'   an object with no documents returns `character()`.  Joining tokens does not
+#'   restore the whitespace or the placement of punctuation in the original
+#'   text.
+#'
+#'   Before quanteda 4.6, `as.character()` returned a single vector of all
+#'   tokens across documents.  Use `unlist(x, use.names = FALSE)` to obtain
+#'   that result.
+#' @method as.character tokens
 #' @export
-as.character.tokens <- function(x, use.names = FALSE, ...) {
-    unlist(as.list(x), use.names = use.names)
+as.character.tokens <- function(x, use.names = TRUE, concatenator = concat(x), ...) {
+    x <- as.tokens(x)
+    use.names <- check_logical(use.names)
+    concatenator <- check_character(concatenator)
+    if (ndoc(x) == 0)
+        return(character())
+    result <- vapply(as.list(x), paste0, character(1), collapse = concatenator)
+    if (!use.names)
+        names(result) <- NULL
+    return(result)
 }
 
 #' @rdname as.tokens
