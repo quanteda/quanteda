@@ -89,6 +89,7 @@ dfm_select.dfm <-  function(x, pattern = NULL,
     x <- as.dfm(x)
     selection <- match.arg(selection)
     valuetype <- match.arg(valuetype)
+    verbose <- check_logical(verbose)
     
     if (is.dfm(pattern)) {
         lifecycle::deprecate_stop(
@@ -100,44 +101,8 @@ dfm_select.dfm <-  function(x, pattern = NULL,
 
     attrs <- attributes(x)
     feat <- featnames(x)
-        
-    id <- seq_len(nfeat(x))
-    if (is.null(pattern)) {
-        if (selection == "keep") {
-            id_pat <- seq_len(nfeat(x))
-        } else {
-            id_pat <- integer()
-        }
-    } else {
-        if (is.dictionary(pattern)) {
-            pattern <- stri_replace_all_fixed(
-                unlist(pattern, use.names = FALSE),
-                " ",
-                field_object(attrs, "concatenator")
-            )
-        }
-        ids_pat <- object2id(pattern, feat, valuetype, case_insensitive,
-                             concatenator = field_object(attrs, "concatenator"),
-                             match_pattern = "single")
-        id_pat <- unlist_integer(ids_pat, unique = TRUE, use.names = FALSE)
-        if ("" %in% feat) id_pat[id_pat == 0] <- 1L
-    }
-    if (selection == "keep") {
-        id <- sort(id_pat)
-    } else {
-        id <- setdiff(id, id_pat)
-    }
-
-    if (!is.null(min_nchar) | !is.null(max_nchar)) {
-        len <- stri_length(feat)
-        is_short <- is_long <- rep(FALSE, length(len))
-        if (!is.null(min_nchar))
-            is_short <- len < min_nchar
-        if (!is.null(max_nchar))
-            is_long <- max_nchar < len
-        id_out <- which(is_short | is_long)
-        id <- setdiff(id, id_out)
-    }
+    id <- select_id(selection, pattern, feat, valuetype, case_insensitive,
+                    concat(x), min_nchar, max_nchar)
     if (padding) {
         n <- rowSums(x)
         x <- x[, id]
@@ -158,10 +123,45 @@ dfm_select.dfm <-  function(x, pattern = NULL,
     return(x)
 }
 
+# Select feature ids of dfm or fcm 
+select_id <- function(selection, pattern, feature, valuetype, case_insensitive,
+                      concatenator, min_nchar = NULL, max_nchar = NULL) {
+    id <- seq_along(feature)
+    if (!is.null(pattern)) {
+        if (is.dictionary(pattern)) {
+            pattern <- stri_replace_all_fixed(
+                unlist(pattern, use.names = FALSE),
+                " ", concatenator
+            )
+        }
+        ids_pat <- object2id(pattern, feature, valuetype, case_insensitive,
+                             concatenator = concatenator,
+                             match_pattern = "single")
+        id_pat <- unlist_integer(ids_pat, unique = TRUE, use.names = FALSE)
+        if ("" %in% feature) id_pat[id_pat == 0] <- 1L
+        if (selection == "keep") {
+            id <- sort(id_pat)
+        } else {
+            id <- setdiff(id, id_pat)
+        }
+    }
+    if (!is.null(min_nchar) || !is.null(max_nchar)) {
+        len <- stri_length(feature)
+        is_short <- is_long <- rep(FALSE, length(len))
+        if (!is.null(min_nchar))
+            is_short <- len < min_nchar
+        if (!is.null(max_nchar))
+            is_long <- max_nchar < len
+        id_out <- which(is_short | is_long)
+        id <- setdiff(id, id_out)
+    }
+    return(id)
+}
+
 #' @rdname dfm_select
-#' @param ... used only for passing arguments from `dfm_remove` or
-#'   `dfm_keep` to `dfm_select`. Cannot include
-#'   `selection`.
+#' @param ... for `fcm_select()`, optional `min_nchar` and `max_nchar` limits.
+#'   The keep and remove functions pass additional arguments to `dfm_select()`
+#'   or `fcm_select()`. These cannot include `selection`.
 #' @export
 #' @examples
 #' dfmat <- dfm(tokens(c("This is a document with lots of stopwords.",

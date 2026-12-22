@@ -185,3 +185,90 @@ test_that("as.dfm to and from a matrix works with docvars", {
         as.dfm(as.matrix(dfm(toks)))
     )
 })
+
+test_that("as.dfm takes concatenator", {
+    
+    dict <- dictionary(list("NY" = "New York"))
+    
+    # matrix
+    mt <- matrix(c(1, 0, 0, 0, 3, 0, 1, 1, 0), nrow = 3,
+                dimnames = list(paste0("doc", 1:3), 
+                                c("new", "york", "new+york")))
+    dfmt1 <- as.dfm(mt, concatenator = "+")
+    expect_identical(
+        dimnames(dfmt1),
+        list(docs = c("doc1", "doc2", "doc3"), 
+             features = c("new", "york", "new+york"))
+    )
+    expect_equal(
+        concat(dfmt1),
+        "+"
+    )
+    expect_equal(
+        concatenator(dfmt1),
+        "+"
+    )
+    expect_equal(
+        as.matrix(dfm_lookup(dfmt1, dict)),
+        matrix(c(1, 1, 0), nrow = 3,
+               dimnames = list(docs = paste0("doc", 1:3), 
+                               features = "NY"))
+    )
+    expect_error(
+        as.dfm(mt, concatenator = c("+", "_")),
+        "The length of concatenator must be 1"
+    )
+    
+    # data.frame
+    dfmt2 <- as.dfm(as.data.frame.matrix(mt), concatenator = "+")
+    expect_identical(
+        dimnames(dfmt2),
+        list(docs = c("doc1", "doc2", "doc3"), 
+             features = c("new", "york", "new+york"))
+    )
+    expect_equal(
+        concat(dfmt2),
+        "+"
+    )
+    expect_equal(
+        concatenator(dfmt2),
+        "+"
+    )
+    expect_equal(
+        as.matrix(dfm_lookup(dfmt2, dict)),
+        matrix(c(1, 1, 0), nrow = 3,
+               dimnames = list(docs = paste0("doc", 1:3), 
+                               features = "NY"))
+    )
+    expect_error(
+        as.dfm(as.data.frame.matrix(mt), concatenator = c("+", "_")),
+        "The length of concatenator must be 1"
+    )
+    
+    # Matrix
+    dfmt3 <- as.dfm(Matrix::Matrix(mt), concatenator = "+")
+    expect_identical(
+        dimnames(dfmt3),
+        list(docs = c("doc1", "doc2", "doc3"), 
+             features = c("new", "york", "new+york"))
+    )
+    expect_equal(
+        concat(dfmt3),
+        "+"
+    )
+    expect_equal(
+        concatenator(dfmt3),
+        "+"
+    )
+    expect_equal(
+        as.matrix(dfm_lookup(dfmt3, dict)),
+        matrix(c(1, 1, 0), nrow = 3,
+               dimnames = list(docs = paste0("doc", 1:3), 
+                               features = "NY"))
+    )
+    expect_error(
+        as.dfm(as.data.frame.matrix(mt), concatenator = c("+", "_")),
+        "The length of concatenator must be 1"
+    )
+    
+})

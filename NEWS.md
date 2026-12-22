@@ -1,3 +1,16 @@
+# quanteda 4.6.0
+
+
+## Bug fixes
+
+* Fix errors in `fcm_select()` when `pattern` is a dictionary object.
+
+## Changes and additions
+
+* Add the `concatenator` argument to `as.dfm()` and `as.fcm()`. Correspondingly, 
+  `concat()` now works with `dfm` and `fcm` objects too.
+* `as.tokens()` treats empty elements of characters vectors as paddings.
+
 # quanteda 4.5.1
 
 ## Bug fixes

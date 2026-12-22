@@ -5,12 +5,14 @@
 \alias{is.dfm}
 \title{Coercion and checking functions for dfm objects}
 \usage{
-as.dfm(x)
+as.dfm(x, concatenator = "_")
 
 is.dfm(x)
 }
 \arguments{
-\item{x}{a candidate object for checking or coercion to \link{dfm}}
+\item{x}{a candidate object for checking or coercion to \link{dfm}.}
+
+\item{concatenator}{a character that connects tokens in multi-word expressions.}
 }
 \value{
 \code{as.dfm} converts an input object into a \link{dfm}.  Row names

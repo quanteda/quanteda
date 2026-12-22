@@ -4,12 +4,16 @@
 \alias{matrix2dfm}
 \title{Converts a Matrix to a dfm}
 \usage{
-matrix2dfm(x, docvars = NULL, meta = NULL)
+matrix2dfm(x, docvars = NULL, meta = NULL, ...)
 }
 \arguments{
-\item{x}{a Matrix}
+\item{x}{a Matrix.}
 
-\item{meta}{a list of values to be assigned to slots}
+\item{docvars}{a data.frame for document-level variables.}
+
+\item{meta}{a list of values to be assigned to slots.}
+
+\item{...}{passed to \code{build_dfm()}.}
 }
 \description{
 Converts a Matrix to a dfm

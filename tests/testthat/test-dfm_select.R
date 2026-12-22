@@ -45,6 +45,10 @@ test_that("test dfm_select, fixed", {
         dfm_remove(dfmt_test, c("a", "b", "c"), verbose = TRUE),
         "Returning dfm of .* documents x .* features \\(.* occurrences, .* sparsity\\) from dfm_remove\\(\\)"
     )
+    expect_error(
+        dfm_remove(dfmt_test, c("a", "b", "c"), verbose = c(TRUE, FALSE)),
+        "The length of verbose must be 1"
+    )
 })
 
 test_that("test dfm_select, glob", {

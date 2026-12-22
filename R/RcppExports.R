@@ -25,12 +25,12 @@ cpp_index_types <- function(patterns_, types_, glob = TRUE) {
     .Call(`_quanteda_cpp_index_types`, patterns_, types_, glob)
 }
 
-cpp_serialize <- function(texts_, thread = -1L) {
-    .Call(`_quanteda_cpp_serialize`, texts_, thread)
+cpp_serialize <- function(texts_, padding = FALSE, thread = -1L) {
+    .Call(`_quanteda_cpp_serialize`, texts_, padding, thread)
 }
 
-cpp_serialize_add <- function(texts_, xptr, thread = -1L) {
-    .Call(`_quanteda_cpp_serialize_add`, texts_, xptr, thread)
+cpp_serialize_add <- function(texts_, xptr, padding = FALSE, thread = -1L) {
+    .Call(`_quanteda_cpp_serialize_add`, texts_, xptr, padding, thread)
 }
 
 cpp_tokens_chunk <- function(xptr, size, overlap, thread = -1L) {

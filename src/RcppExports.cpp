@@ -96,27 +96,29 @@ BEGIN_RCPP
 END_RCPP
 }
 // cpp_serialize
-TokensPtr cpp_serialize(List texts_, const int thread);
-RcppExport SEXP _quanteda_cpp_serialize(SEXP texts_SEXP, SEXP threadSEXP) {
+TokensPtr cpp_serialize(List texts_, bool padding, const int thread);
+RcppExport SEXP _quanteda_cpp_serialize(SEXP texts_SEXP, SEXP paddingSEXP, SEXP threadSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< List >::type texts_(texts_SEXP);
+    Rcpp::traits::input_parameter< bool >::type padding(paddingSEXP);
     Rcpp::traits::input_parameter< const int >::type thread(threadSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_serialize(texts_, thread));
+    rcpp_result_gen = Rcpp::wrap(cpp_serialize(texts_, padding, thread));
     return rcpp_result_gen;
 END_RCPP
 }
 // cpp_serialize_add
-TokensPtr cpp_serialize_add(List texts_, TokensPtr xptr, const int thread);
-RcppExport SEXP _quanteda_cpp_serialize_add(SEXP texts_SEXP, SEXP xptrSEXP, SEXP threadSEXP) {
+TokensPtr cpp_serialize_add(List texts_, TokensPtr xptr, bool padding, const int thread);
+RcppExport SEXP _quanteda_cpp_serialize_add(SEXP texts_SEXP, SEXP xptrSEXP, SEXP paddingSEXP, SEXP threadSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< List >::type texts_(texts_SEXP);
     Rcpp::traits::input_parameter< TokensPtr >::type xptr(xptrSEXP);
+    Rcpp::traits::input_parameter< bool >::type padding(paddingSEXP);
     Rcpp::traits::input_parameter< const int >::type thread(threadSEXP);
-    rcpp_result_gen = Rcpp::wrap(cpp_serialize_add(texts_, xptr, thread));
+    rcpp_result_gen = Rcpp::wrap(cpp_serialize_add(texts_, xptr, padding, thread));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -570,8 +572,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_quanteda_cpp_index", (DL_FUNC) &_quanteda_cpp_index, 3},
     {"_quanteda_cpp_kwic", (DL_FUNC) &_quanteda_cpp_kwic, 7},
     {"_quanteda_cpp_index_types", (DL_FUNC) &_quanteda_cpp_index_types, 3},
-    {"_quanteda_cpp_serialize", (DL_FUNC) &_quanteda_cpp_serialize, 2},
-    {"_quanteda_cpp_serialize_add", (DL_FUNC) &_quanteda_cpp_serialize_add, 3},
+    {"_quanteda_cpp_serialize", (DL_FUNC) &_quanteda_cpp_serialize, 3},
+    {"_quanteda_cpp_serialize_add", (DL_FUNC) &_quanteda_cpp_serialize_add, 4},
     {"_quanteda_cpp_tokens_chunk", (DL_FUNC) &_quanteda_cpp_tokens_chunk, 4},
     {"_quanteda_cpp_tokens_combine", (DL_FUNC) &_quanteda_cpp_tokens_combine, 3},
     {"_quanteda_cpp_tokens_compound", (DL_FUNC) &_quanteda_cpp_tokens_compound, 9},

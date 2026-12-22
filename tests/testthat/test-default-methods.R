@@ -154,14 +154,14 @@ test_that("types defaults work", {
 test_that("concatenator defaults work", {
     expect_error(
         concatenator(TRUE),
-        "concatenator\\(\\) only works on tokens, tokens_xptr objects"
+        "concatenator\\(\\) only works on dfm, fcm, tokens, tokens_xptr objects"
     )
 })
 
 test_that("concat defaults work", {
     expect_error(
         concat(TRUE),
-        "concat\\(\\) only works on tokens, tokens_xptr objects"
+        "concat\\(\\) only works on dfm, fcm, tokens, tokens_xptr objects"
     )
 })
 

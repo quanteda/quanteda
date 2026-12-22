@@ -119,6 +119,14 @@ test_that("test fcm_select, glob", {
     )
 })
 
+test_that("fcm_keep applies length limits after dictionary matching", {
+  x <- fcm(as.tokens(list(c("a", "b+c", "xyz", "long")), concatenator = "+"))
+  dict <- dictionary(list(terms = c("a", "b c", "long")))
+  result <- fcm_keep(x, dict, min_nchar = 3, max_nchar = 3)
+  expect_identical(rownames(result), "b+c")
+  expect_identical(colnames(result), "b+c")
+})
+
 test_that("test fcm_select, regex", {
     pat <- c("[A-Z].*", "c.+")
     expect_equal(
