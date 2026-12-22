@@ -42,7 +42,7 @@ is.tokens <- function(x) "tokens" %in% class(x)
 #' objects.
 #' @param x object to be coerced or checked
 #' @inheritParams tokens
-#' @inheritParams corups
+#' @inheritParams corpus
 #' @param ... additional arguments used by specific methods.  For
 #'   [c.tokens], these are the [tokens] objects to be concatenated.
 #' @return `as.tokens` returns a quanteda [tokens] object.

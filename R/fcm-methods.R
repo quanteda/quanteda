@@ -86,11 +86,10 @@ fcm_sort.fcm <- function(x) {
 #' Coercion and checking functions for fcm objects
 #'
 #' Convert an eligible input object into a fcm, or check whether an object is a
-#' fcm.  Current eligible inputs for coercion to a dfm are: [matrix],
+#' fcm.  Current eligible inputs for coercion to an fcm are: [matrix],
 #' (sparse) [Matrix][Matrix::Matrix] and other [fcm] objects.
 #' @param x a candidate object for checking or coercion to [fcm].
 #' @param concatenator a character that connects tokens in multi-word expressions.
-#' @param 
 #' @return `as.fcm` converts an input object into a [fcm].
 #' @export
 as.fcm <- function(x, concatenator = "_") {

@@ -16,6 +16,6 @@ as.fcm(x, concatenator = "_")
 }
 \description{
 Convert an eligible input object into a fcm, or check whether an object is a
-fcm.  Current eligible inputs for coercion to a dfm are: \link{matrix},
+fcm.  Current eligible inputs for coercion to an fcm are: \link{matrix},
 (sparse) \link[Matrix:Matrix]{Matrix} and other \link{fcm} objects.
 }

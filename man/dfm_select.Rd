@@ -64,9 +64,9 @@ to) any selection based on pattern matches.}
 \item{verbose}{if \code{TRUE}, print message about how many pattern were
 removed}
 
-\item{...}{used only for passing arguments from \code{dfm_remove} or
-\code{dfm_keep} to \code{dfm_select}. Cannot include
-\code{selection}.}
+\item{...}{for \code{fcm_select()}, optional \code{min_nchar} and \code{max_nchar} limits.
+The keep and remove functions pass additional arguments to \code{dfm_select()}
+or \code{fcm_select()}. These cannot include \code{selection}.}
 }
 \value{
 A \link{dfm} or \link{fcm} object, after the feature selection has

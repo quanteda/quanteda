@@ -2,23 +2,19 @@
 
 #' Return the concatenator character from an object
 #'
-#' Get the concatenator character from a [tokens] object.
-#' @param x a [tokens] object
-#' @returns a character of length 1
-#' @details The concatenator character is a special delimiter used to link
-#' separate tokens in multi-token phrases.  It is embedded in the meta-data of
-#' tokens objects and used in downstream operations, such as [tokens_compound()]
-#' or [tokens_lookup()].  It can be extracted using [concat()] and set using
-#' `tokens(x, concatenator = ...)` when `x` is a tokens object.
-#'
-#' The default `_` is recommended since it will not be removed during normal
-#' cleaning and tokenization (while nearly all other punctuation characters, at
-#' least those in the Unicode punctuation class `[P]` will be removed).
-#' @export
+#' Get the character used to join tokens in multi-word expressions.
+#' @param x a [tokens], [dfm] or [fcm] object
+#' @returns a character vector of length one
+#' @details The concatenator is stored in the object's metadata. For example,
+#'   with the default concatenator `_`, the dictionary entry `"New York"`
+#'   matches the feature `"New_York"` in [dfm_select()] and [fcm_select()].
+#'   Set the concatenator when creating tokens with [tokens()] or [as.tokens()],
+#'   or when converting a matrix with [as.dfm()] or [as.fcm()].
 #' @examples
 #' toks <- tokens(data_corpus_inaugural[1:5])
 #' concat(toks)
-#'
+#' concat(dfm(toks))
+#' concat(fcm(toks))
 #' @export
 concat <- function(x) {
     UseMethod("concat")
