@@ -1,3 +1,6 @@
+#ifndef QUANTEDA_TOKENS_H
+#define QUANTEDA_TOKENS_H
+
 //#include <RcppArmadillo.h>
 #include <Rcpp.h>
 #include "dev.h"
@@ -223,3 +226,5 @@ inline std::vector<int> TokensObj::get_freq(bool no_padding = false,
     }
     return freq;
 }
+
+#endif
