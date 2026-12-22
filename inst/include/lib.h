@@ -201,7 +201,7 @@ namespace quanteda{
         return types_;
     }
     
-    inline bool has_na(const IntegerVector vec_) {
+    inline bool has_na(const IntegerVector &vec_) {
         for (unsigned int i = 0; i < (unsigned int)vec_.size(); ++i) {
             if (vec_[i] == NA_INTEGER) return true;
         }
@@ -217,6 +217,7 @@ namespace quanteda{
       return texts_;
     }
     
+    // NOTE: consider moving to quanteda.textmodels
     inline S4 to_matrix(const Triplets& tri, int nrow, int ncol, bool symmetric) {
         
         std::size_t l = tri.size();

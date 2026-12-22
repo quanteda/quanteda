@@ -283,11 +283,11 @@ test_that("min_ntoken and max_ntoken work", {
     
     expect_identical(
         ntoken(toks2_ext),
-        c(d1.1 = 10L, d1.2 = 7L, d2.1 = 5L, d2.2 = 5L)
+        c(d1.1 = 10L, d1.2 = 6L, d2.1 = 5L, d2.2 = 5L)
     )
     expect_identical(
         docvars(toks2_ext, "pattern"),
-        c("1", NA, "1", "2")
+        c("1", "3", "1", "2")
     )
     
     # multi-word patters before texts
@@ -346,4 +346,199 @@ test_that("min_ntoken and max_ntoken work", {
         rep(1L, 35)
     )
     
+})
+
+test_that("min_ntoken and max_ntoken apply to the tokens retained in segments", {
+    
+    seg <- function(txt, pattern, ..., xptr) {
+        toks <- tokens_segment(tokens(txt, xptr = xptr), pattern, 
+                               valuetype = "fixed", ...)
+        result <- unname(vapply(as.list(as.tokens(toks)), paste, character(1), 
+                                collapse = " "))
+        if ("pattern" %in% names(docvars(toks)))
+            attr(result, "pattern") <- docvars(toks, "pattern")
+        result
+    }
+    with_pattern <- function(x, pattern) {
+        attr(x, "pattern") <- pattern
+        x
+    }
+    
+    for (xptr in c(FALSE, TRUE)) {
+        
+        # multi-token patterns at the end of documents
+        expect_identical(
+            seg("a b c d", phrase("c d"), pattern_position = "before", 
+                min_ntoken = 2, xptr = xptr),
+            c("a b", "c d")
+        )
+        expect_identical(
+            seg("a b c d", phrase("c d"), pattern_position = "after", 
+                min_ntoken = 2, xptr = xptr),
+            "a b c d"
+        )
+        expect_identical(
+            seg("a b c d", phrase("c d"), pattern_position = "after", 
+                extract_pattern = TRUE, max_ntoken = 3, xptr = xptr),
+            with_pattern("a b", "c d")
+        )
+        expect_identical(
+            seg("a b c", phrase("c d"), pattern_position = "after", 
+                max_ntoken = 2, xptr = xptr),
+            c("a b", "c")
+        )
+        
+        # segments never exceed max_ntoken, even with longer phrases
+        for (pat in c("b c d", "b c d e")) {
+            expect_identical(
+                seg("a b c d e f g", phrase(pat), pattern_position = "after", 
+                    max_ntoken = 3, xptr = xptr),
+                c("a b c", "d e f", "g")
+            )
+            expect_identical(
+                seg("a b c d e f g", phrase(pat), pattern_position = "before", 
+                    max_ntoken = 3, xptr = xptr),
+                c("a", "b c d", "e f g")
+            )
+        }
+        expect_identical(
+            seg("a b c d e f g", phrase("b c d e"), pattern_position = "after", 
+                extract_pattern = TRUE, max_ntoken = 3, xptr = xptr),
+            with_pattern(c("a", "f g"), c("b c d e", NA))
+        )
+        expect_identical(
+            seg("a . b c d e f g h i", ".", pattern_position = "after", 
+                max_ntoken = 4, xptr = xptr),
+            c("a .", "b c d e", "f g h i")
+        )
+        
+        # splitting by length keeps all tokens and records no pattern
+        for (pos in c("before", "after")) {
+            expect_identical(
+                seg("a b c d e f g h", ".", pattern_position = pos,
+                    extract_pattern = TRUE, max_ntoken = 4, xptr = xptr),
+                with_pattern(c("a b c d", "e f g h"), c(NA_character_, NA_character_))
+            )
+            expect_identical(
+                seg("a b c d e f g h", ".", pattern_position = pos,
+                    max_ntoken = 3, xptr = xptr),
+                c("a b c", "d e f", "g h")
+            )
+        }
+        
+        # matches at the maximum length are extracted
+        expect_identical(
+            seg("a b c . e f g .", ".", pattern_position = "after",
+                extract_pattern = TRUE, max_ntoken = 3, xptr = xptr),
+            with_pattern(c("a b c", "e f g"), c(".", "."))
+        )
+        expect_identical(
+            seg(". a b c . e f g", ".", pattern_position = "before",
+                extract_pattern = TRUE, max_ntoken = 3, xptr = xptr),
+            with_pattern(c("a b c", "e f g"), c(".", "."))
+        )
+        expect_identical(
+            seg("a b c d . e f g", ".", pattern_position = "after",
+                extract_pattern = TRUE, max_ntoken = 4, xptr = xptr),
+            with_pattern(c("a b c d", "e f g"), c(".", NA))
+        )
+        
+        # matches exactly at the minimum length are boundaries
+        expect_identical(
+            seg("a b c . d e f .", ".", pattern_position = "after",
+                min_ntoken = 4, xptr = xptr),
+            c("a b c .", "d e f .")
+        )
+        expect_identical(
+            seg(". a b c . d e f", ".", pattern_position = "before",
+                min_ntoken = 4, xptr = xptr),
+            c(". a b c", ". d e f")
+        )
+        expect_identical(
+            seg("a x y b x y c", phrase("x y"), pattern_position = "after",
+                min_ntoken = 3, xptr = xptr),
+            c("a x y", "b x y", "c")
+        )
+        
+        # matches that leave shorter segments are not boundaries
+        expect_identical(
+            seg("a b . c d e f .", ".", pattern_position = "after",
+                min_ntoken = 4, xptr = xptr),
+            "a b . c d e f ."
+        )
+        expect_identical(
+            seg("a b c . d e f .", ".", pattern_position = "after",
+                extract_pattern = TRUE, min_ntoken = 4, xptr = xptr),
+            with_pattern("a b c . d e f", ".")
+        )
+        expect_identical(
+            seg("a END b c d e", "END", pattern_position = "before",
+                min_ntoken = 4, xptr = xptr),
+            "a END b c d e"
+        )
+        expect_identical(
+            seg(". a b . c d . e f", ".", pattern_position = "before",
+                extract_pattern = TRUE, min_ntoken = 3, xptr = xptr),
+            with_pattern(c("a b . c d", "e f"), c(".", "."))
+        )
+        
+        # no empty segments when lengths are limited
+        expect_identical(
+            seg("a . . b .", ".", pattern_position = "after",
+                extract_pattern = TRUE, max_ntoken = 10, xptr = xptr),
+            with_pattern(c("a", ". b"), c(".", "."))
+        )
+        expect_identical(
+            seg("a . . b .", ".", pattern_position = "before",
+                extract_pattern = TRUE, max_ntoken = 10, xptr = xptr),
+            with_pattern(c("a", ". b ."), c(NA, "."))
+        )
+    }
+})
+
+test_that("tokens_segment is unchanged without min_ntoken and max_ntoken", {
+    
+    for (xptr in c(FALSE, TRUE)) {
+        
+        # leading delimiters
+        toks <- tokens(". a b . c", xptr = xptr)
+        expect_identical(
+            as.list(as.tokens(tokens_segment(toks, ".", valuetype = "fixed", 
+                                             pattern_position = "after"))),
+            list(text1.1 = ".", text1.2 = c("a", "b", "."), text1.3 = "c")
+        )
+        expect_identical(
+            as.list(as.tokens(tokens_segment(toks, ".", valuetype = "fixed", 
+                                             pattern_position = "after", 
+                                             min_ntoken = 1))),
+            list(text1.1 = ".", text1.2 = c("a", "b", "."), text1.3 = "c")
+        )
+        
+        # extracted delimiters can leave empty segments
+        toks_seg1 <- tokens_segment(tokens(". a .", xptr = xptr), ".", 
+                                    valuetype = "fixed", pattern_position = "after", 
+                                    extract_pattern = TRUE)
+        expect_identical(unname(ntoken(toks_seg1)), c(0L, 1L))
+        expect_identical(docvars(toks_seg1, "pattern"), c(".", "."))
+        
+        toks_seg2 <- tokens_segment(tokens("a . . b .", xptr = xptr), ".", 
+                                    valuetype = "fixed", pattern_position = "after", 
+                                    extract_pattern = TRUE)
+        expect_identical(unname(ntoken(toks_seg2)), c(1L, 0L, 1L))
+        expect_identical(docvars(toks_seg2, "pattern"), c(".", ".", "."))
+        
+        toks_seg3 <- tokens_segment(tokens("a . . b .", xptr = xptr), ".", 
+                                    valuetype = "fixed", pattern_position = "before", 
+                                    extract_pattern = TRUE)
+        expect_identical(unname(ntoken(toks_seg3)), c(1L, 0L, 1L, 0L))
+        expect_identical(docvars(toks_seg3, "pattern"), c(NA, ".", ".", "."))
+        
+        # patterns of different lengths matching at the same position
+        toks_seg4 <- tokens_segment(tokens("a b c d e", xptr = xptr), 
+                                    list("c", c("c", "d")), valuetype = "fixed", 
+                                    pattern_position = "before", 
+                                    extract_pattern = TRUE)
+        expect_identical(unname(ntoken(toks_seg4)), c(2L, 0L, 2L))
+        expect_identical(docvars(toks_seg4, "pattern"), c(NA, "c d", "c"))
+    }
 })
