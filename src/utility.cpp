@@ -133,6 +133,9 @@ int cpp_get_max_thread() {
 // [[Rcpp::export]]
 IntegerVector cpp_get_segid(IntegerVector docid_) {
     
+    if (docid_.size() == 0)
+      return IntegerVector(0);
+    
     if (is_true(any(is_na(docid_))) || is_true(any(docid_ < 1)))
       throw std::range_error("Invalid docid");
     
