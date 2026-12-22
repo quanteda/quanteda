@@ -162,14 +162,14 @@ test_that("tag extraction works", {
     
     corpseg <- corpus_segment(corp, pattern = "#*", extract_pattern = TRUE)
     expect_equal(
-        docvars(corpseg, "pattern"),
+        docvars(corpseg, "match"),
         c("#tag1", "#tag2")
     )
     
     corpseg <- corpus_segment(corp, pattern = "#*", extract_pattern = FALSE)
     expect_error(
-        docvars(corpseg, "pattern"),
-        "field\\(s\\) pattern not found"
+        docvars(corpseg, "match"),
+        "field\\(s\\) match not found"
     )
 })
 
@@ -180,24 +180,24 @@ test_that("corpus_segment works for begining and end tags", {
                      d2 = "##INTRO Document ##NUMBER Two starts before ##NUMBER Three. ##END"))
     
     corp_seg1 <- corpus_segment(corp, "##*", pattern_position = "before", extract_pattern = TRUE)
-    expect_equal(head(docvars(corp_seg1, "pattern"), 1), "##START")
+    expect_equal(head(docvars(corp_seg1, "match"), 1), "##START")
     expect_equal(head(as.character(corp_seg1), 1), c(d1.1 = ""))
-    expect_equal(tail(docvars(corp_seg1, "pattern"), 1), "##END")
+    expect_equal(tail(docvars(corp_seg1, "match"), 1), "##END")
     expect_equal(tail(as.character(corp_seg1), 1), c(d2.4 = ""))
     
     corp_seg2 <- corpus_segment(corp, "##*", pattern_position = "before", extract_pattern = FALSE)
-    expect_error(docvars(corp_seg2, "pattern"))
+    expect_error(docvars(corp_seg2, "match"))
     expect_equal(head(as.character(corp_seg2), 1), c(d1.1 = "##START"))
     expect_equal(tail(as.character(corp_seg2), 1), c(d2.4 = "##END"))
     
     corp_seg3 <- corpus_segment(corp, "##*", pattern_position = "after", extract_pattern = TRUE)
-    expect_equal(head(docvars(corp_seg3, "pattern"), 1), "##START")
+    expect_equal(head(docvars(corp_seg3, "match"), 1), "##START")
     expect_equal(head(as.character(corp_seg3), 1), c(d1.1 = ""))
-    expect_equal(tail(docvars(corp_seg3, "pattern"), 1), "##END")
+    expect_equal(tail(docvars(corp_seg3, "match"), 1), "##END")
     expect_equal(tail(as.character(corp_seg3), 1), c(d2.4 = "Three."))
     
     corp_seg4 <- corpus_segment(corp, "##*", pattern_position = "after", extract_pattern = FALSE)
-    expect_error(docvars(corp_seg4, "pattern"))
+    expect_error(docvars(corp_seg4, "match"))
     expect_equal(head(as.character(corp_seg4), 1), c(d1.1 = "##START"))
     expect_equal(tail(as.character(corp_seg4), 1), c(d2.4 = "Three. ##END"))
     

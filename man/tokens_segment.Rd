@@ -31,7 +31,7 @@ exact matching. See \link{valuetype} for details.}
 \code{pattern} or \link{dictionary} values}
 
 \item{extract_pattern}{if \code{TRUE}, remove matched delimiters at segment
-boundaries and save them in the \code{pattern} \link[=docvars]{document variable}.}
+boundaries and save them in the \code{match} \link[=docvars]{document variable}.}
 
 \item{pattern_position}{\code{"before"} associates a matched delimiter with the
 following segment, as with a tag. \code{"after"} associates it with the
@@ -75,7 +75,7 @@ be divided between segments, and no segment is empty. Without limits, every
 match is a boundary, so extracting adjacent, leading, or trailing
 delimiters can produce empty segments.
 
-When \code{extract_pattern = TRUE}, the \code{pattern} document variable is \code{NA} for
+When \code{extract_pattern = TRUE}, the \code{match} document variable is \code{NA} for
 a segment with no extracted delimiter.
 }
 \examples{
@@ -99,7 +99,7 @@ segs <- tokens_segment(toks, ".", valuetype = "fixed",
                        pattern_position = "after", extract_pattern = TRUE,
                        min_ntoken = 4, max_ntoken = 6)
 ntoken(segs)            # 4, 6, 1
-docvars(segs, "pattern") # ".", NA, NA
+docvars(segs, "match") # ".", NA, NA
 }
 \seealso{
 \code{\link[=tokens_chunk]{tokens_chunk()}} for chunking by token count with optional overlap,

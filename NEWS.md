@@ -9,7 +9,7 @@
   positionally. A logical value in the former `use_docvars` position now
   triggers a warning. (#2519)
 
-* With `extract_pattern = TRUE`, `tokens_segment()` now sets the `pattern`
+* With `extract_pattern = TRUE`, `tokens_segment()` now sets the `match`
   document variable to `NA`, rather than to an empty string, for segments with
   no extracted delimiter. (#2519)
 
