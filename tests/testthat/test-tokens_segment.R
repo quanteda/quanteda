@@ -353,7 +353,6 @@ test_that("min_ntoken works in different conditions", {
                               extract_pattern = FALSE, min_ntoken = 3)),
         c("text1.1" = 4L, "text1.2" = 5L)
     )
-    #!!!!!!!!!!!!!!!!!!!!
     expect_identical(
         ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
                               extract_pattern = FALSE, min_ntoken = 4)),
@@ -394,7 +393,6 @@ test_that("min_ntoken works in different conditions", {
                               extract_pattern = TRUE, min_ntoken = 3)),
         c("text1.1" = 3L, "text1.2" = 4L)
     )
-    # !!!!!!!!!!!!!!!!!!!!!!
     expect_identical(
         ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
                               extract_pattern = TRUE, min_ntoken = 4)),
@@ -419,7 +417,7 @@ test_that("min_ntoken works in different conditions", {
                               extract_pattern = TRUE, min_ntoken = 2)),
         c("text1.1" = 3L, "text1.2" = 4L)
     )
-    
+
 })
 
 
