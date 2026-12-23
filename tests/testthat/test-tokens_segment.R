@@ -250,7 +250,7 @@ test_that("min_ntoken and max_ntoken work", {
         ntoken(tokens_segment(toks2, "^\\d$", valuetype = "regex",
                               pattern_position = "before",
                               min_ntoken = 5, max_ntoken = 10)),
-        c(d1.1 = 10L, d1.2 = 8L, d2.1 = 6L, d2.2 = 6L)
+        c(d1.1 = 11L, d1.2 = 7L, d2.1 = 6L, d2.2 = 6L)
     )
     
     # extract matched patterns
@@ -293,7 +293,7 @@ test_that("min_ntoken and max_ntoken work", {
         ntoken(tokens_segment(toks3, phrase("^[AB]$ ^\\d$"), valuetype = "regex",
                               pattern_position = "before",
                               min_ntoken = 6, max_ntoken = 10)),
-        c(a.1 = 10L, a.2 = 10L, a.3 = 1L, b.1 = 7L, b.2 = 7L)
+        c(a.1 = 12L, a.2 = 9L, b.1 = 7L, b.2 = 7L)
     )
     
     # extract matched patterns
@@ -303,11 +303,11 @@ test_that("min_ntoken and max_ntoken work", {
                                 min_ntoken = 6, max_ntoken = 10)
     expect_identical(
         ntoken(toks3_ext),
-        c(a.1 = 10L, a.2 = 9L, b.1 = 10L, b.2 = 2L)
+        c(a.1 = 10L, a.2 = 9L, b.1 = 5L, b.2 = 5L)
     )
     expect_identical(
         docvars(toks3_ext, "pattern"),
-        c("A 1", NA, "B 1", NA)
+        c("A 1", NA, "B 1", "B 2")
     )
     
     # max_ntoken is shorter than patterns

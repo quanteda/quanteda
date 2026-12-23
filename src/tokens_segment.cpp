@@ -35,28 +35,33 @@ Segments segment(const Text &tokens,
             i += min_size;
             size = min_size;
             continue;
-        }
+        } 
+        
         bool matched = false;
         for (std::size_t span : spans) {
             if (tokens.size() < i + span) continue;
             Ngram ngram(tokens.begin() + i, tokens.begin() + i + span);
             bool is_in = set_patterns.find(ngram) != set_patterns.end();
             if (is_in) {
-                //Rcout << "i: " << i  << " size: " << size << " span: " << span << " (pattern)\n";
+                Rcout << "i: " << i  << " size: " << size << " span: " << span << " (pattern)\n";
                 bounds.push_back(std::make_pair(i, i + span));
-                if (remove) { 
-                    i += min_size + span; // add the size of pattern
-                    size = min_size + 1; // skip the size of pattern
+                // if (remove) { 
+                //     i += min_size + span - 1; 
+                // } else {
+                //     //i += min_size;
+                //     i += min_size + span - 1; // jump from the end of the match
+                // }
+                i += span - 1 + min_size; // jump from the end of the match (span - 1)
+                if (position == 1) {
+                    size = min_size; // add distance of jump
                 } else {
-                    //i += min_size;
-                    i += min_size + span;
-                    size = min_size + span; // skip the size of pattern
+                    size = 1; // reset
                 }
-                //size = min_size + 1; // skip the size of pattern
                 matched = true;
                 break;
             } 
         }
+        
         if (!matched) {
             Rcout << "i: " << i  << " size: " << size << "\n";
             i++;
@@ -227,21 +232,21 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
 /***R
 library(quanteda)
 #toks <- tokens("a b b . c c c c c . d", xptr = TRUE)
-toks <- tokens("a b c d e f g", xptr = TRUE)
+toks <- tokens("1 2 3 4 5 6 7", xptr = TRUE)
 #toks <- tokens("a b c d e f g h", xptr = TRUE)
 # cpp_tokens_segment(toks, list(2:5), TRUE, 2, max_size = 3) |> 
 #     quanteda:::cpp_as_list()
 # cpp_tokens_segment(toks, list(2:5), FALSE, 2, max_size = 3) |> 
 #     quanteda:::cpp_as_list()
-cpp_tokens_segment(toks, list(2:5), TRUE, 1, min_size = 2, max_size = 3) |>
+cpp_tokens_segment(toks, list(2:3), TRUE, 1, min_size = 2, max_size = 3) |>
     quanteda:::cpp_as_list()
-cpp_tokens_segment(toks, list(2:5), FALSE, 1, min_size = 2, max_size = 3) |>
+cpp_tokens_segment(toks, list(2:3), FALSE, 1, min_size = 2, max_size = 3) |>
     quanteda:::cpp_as_list()
 
 cpp_tokens_segment(toks, list(2L), TRUE, 1, min_size = 2, max_size = 3) |>
     quanteda:::cpp_as_list()
-cpp_tokens_segment(toks, list(2L), FALSE, 1, min_size = 2, max_size = 3) |> 
-    quanteda:::cpp_as_list()
+#cpp_tokens_segment(toks, list(2L), FALSE, 1, min_size = 2, max_size = 3) |> 
+#    quanteda:::cpp_as_list()
 
 
 
