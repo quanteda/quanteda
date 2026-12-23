@@ -29,7 +29,7 @@ Segments segment(const Text &tokens,
     
     while (i < tokens.size()) {
         if (size >= max_size) {
-            Rcout << "i: " << i  << " size: " << size << " (max_size)\n";
+            //Rcout << "i: " << i  << " size: " << size << " (max_size)\n";
             bounds.push_back(std::make_pair(i + 1, i + 1));
             //bounds.push_back(std::make_pair(i, i));
             i += min_size;
@@ -43,14 +43,8 @@ Segments segment(const Text &tokens,
             Ngram ngram(tokens.begin() + i, tokens.begin() + i + span);
             bool is_in = set_patterns.find(ngram) != set_patterns.end();
             if (is_in) {
-                Rcout << "i: " << i  << " size: " << size << " span: " << span << " (pattern)\n";
+                //Rcout << "i: " << i  << " size: " << size << " span: " << span << " (pattern)\n";
                 bounds.push_back(std::make_pair(i, i + span));
-                // if (remove) { 
-                //     i += min_size + span - 1; 
-                // } else {
-                //     //i += min_size;
-                //     i += min_size + span - 1; // jump from the end of the match
-                // }
                 i += span - 1 + min_size; // jump from the end of the match (span - 1)
                 if (position == 1) {
                     size = min_size; // add distance of jump
@@ -63,7 +57,7 @@ Segments segment(const Text &tokens,
         }
         
         if (!matched) {
-            Rcout << "i: " << i  << " size: " << size << "\n";
+            //Rcout << "i: " << i  << " size: " << size << "\n";
             i++;
             size++;
         }
@@ -89,7 +83,7 @@ Segments segment(const Text &tokens,
             N++;
         }
         for (size_t j = 0; j < bounds.size(); j++) {
-            Rcout << "bound " << j << ": " << bounds[j].first << " " << bounds[j].second << "\n";
+            //Rcout << "bound " << j << ": " << bounds[j].first << " " << bounds[j].second << "\n";
             int from = bounds[j].first; // first token of the match
             if (remove) {
                 from = bounds[j].second;
@@ -99,7 +93,7 @@ Segments segment(const Text &tokens,
                 to = bounds[j + 1].first;
             }
             if (from == to) continue; // skip empty segments
-            Rcout << "segment " << j << ": " << from << " " << to << "\n";
+            //Rcout << "segment " << j << ": " << from << " " << to << "\n";
             if (from < to && bounds[j].first < bounds[j].second) {
                 segments.push_back(std::make_tuple(from, to, bounds[j].first, bounds[j].second));
             } else {
@@ -112,7 +106,7 @@ Segments segment(const Text &tokens,
         
         // followed by delimiter
         for (size_t j = 0; j < bounds.size(); j++) {
-            Rcout << "bound " << j << ": " << bounds[j].first << " " << bounds[j].second << "\n";
+            //Rcout << "bound " << j << ": " << bounds[j].first << " " << bounds[j].second << "\n";
             int from = 0; // first token of the document
             if (j > 0) {
                 from = bounds[j - 1].second;
@@ -122,7 +116,7 @@ Segments segment(const Text &tokens,
                 to = bounds[j].first;
             }
             if (from == to) continue; // skip empty segments
-            Rcout << "segment " << j << ": " << from << " " << to << "\n";
+            //Rcout << "segment " << j << ": " << from << " " << to << "\n";
             if (bounds[j].first < bounds[j].second) {
                 segments.push_back(std::make_tuple(from, to, bounds[j].first, bounds[j].second));
             } else {
@@ -201,7 +195,7 @@ TokensPtr cpp_tokens_segment(TokensPtr xptr,
         for (size_t i = 0; i < segments.size(); i++) {
             Segment segment = segments[i];
             
-            Rcout << "segment: " << std::get<0>(segment) << ", " << std::get<1>(segment) << ", " << std::get<3>(segment) << ", " << std::get<3>(segment) << "\n";
+            //Rcout << "segment: " << std::get<0>(segment) << ", " << std::get<1>(segment) << ", " << std::get<3>(segment) << ", " << std::get<3>(segment) << "\n";
             // extract text segments
             if (0 <= std::get<0>(segment) && std::get<1>(segment) <= (int)text.size()) {
                 Text text_new(text.begin() + std::get<0>(segment), text.begin() + std::get<1>(segment));
