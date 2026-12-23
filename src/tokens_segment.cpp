@@ -37,7 +37,6 @@ Segments segment(const Text &tokens,
             size = min_size;
             continue;
         } 
-        bool matched = false;
         if (i == 0 || size >= min_size + 1) { // +1 prevents consecutive matches 
             for (std::size_t span : spans) {
                 if (tokens.size() < i + span) continue;
@@ -46,17 +45,14 @@ Segments segment(const Text &tokens,
                 if (is_in) {
                     //Rcout << "i: " << i  << " size: " << size << " span: " << span << " (pattern)\n";
                     bounds.push_back(std::make_pair(i, i + span));
-                    i += min_size + 1;
-                    size = min_size + 1;
-                    matched = true;
+                    i += min_size;
+                    size = min_size;
                     break;
                 } 
             }
         }
-        if (!matched) {
-            i++;
-            size++;
-        }
+        i++;
+        size++;
     }
     
     Segments segments;
