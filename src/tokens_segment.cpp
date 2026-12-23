@@ -24,22 +24,21 @@ Segments segment(const Text &tokens,
     //Rcout << "min_size = " << min_size  << " max_size = " << max_size << "\n";
    
     Bounds bounds;
-    size_t i = (position == 1) ? 0 : min_size;
+    size_t i = 0;
     size_t size = i + 1;
     
     while (i < tokens.size()) {
         //Rcout << "i: " << i  << " size: " << size << "\n";
         
-        if (size > max_size) {
+        if (size >= max_size) {
             //Rcout << "i: " << i  << " size: " << size << " (max_size)\n";
-            bounds.push_back(std::make_pair(i, i));
-            i += min_size + 1;
+            bounds.push_back(std::make_pair(i + 1, i + 1));
+            i += min_size;
             size = min_size;
             continue;
         } 
-        
         bool matched = false;
-        if (size >= min_size) {
+        if (i == 0 || size >= min_size + 1) { // +1 prevents consecutive matches 
             for (std::size_t span : spans) {
                 if (tokens.size() < i + span) continue;
                 Ngram ngram(tokens.begin() + i, tokens.begin() + i + span);
@@ -47,12 +46,8 @@ Segments segment(const Text &tokens,
                 if (is_in) {
                     //Rcout << "i: " << i  << " size: " << size << " span: " << span << " (pattern)\n";
                     bounds.push_back(std::make_pair(i, i + span));
-                    i += span - 1 + min_size; // jump from the end of the match (span - 1)
-                    if (position == 1) {
-                        size = min_size; // add distance of jump
-                    } else {
-                        size = 0; // reset
-                    }
+                    i += min_size + 1;
+                    size = min_size + 1;
                     matched = true;
                     break;
                 } 
@@ -242,9 +237,9 @@ cpp_tokens_segment(toks, list(2:3), TRUE, 2, min_size = 1, max_size = 3) |>
 cpp_tokens_segment(toks, list(2:3), FALSE, 2, min_size = 1, max_size = 3) |>
     quanteda:::cpp_as_list()
 
-cpp_tokens_segment(toks, list(2L), TRUE, 2, min_size = 1, max_size = 10) |>
+cpp_tokens_segment(toks, list(2L), TRUE, 2, min_size = 2, max_size = 10) |>
     quanteda:::cpp_as_list()
-cpp_tokens_segment(toks, list(2L), FALSE, 2, min_size = 1, max_size = 10) |>
+cpp_tokens_segment(toks, list(2L), FALSE, 2, min_size = 2, max_size = 10) |>
     quanteda:::cpp_as_list()
 
 */
