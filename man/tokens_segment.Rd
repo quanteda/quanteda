@@ -11,6 +11,8 @@ tokens_segment(
   case_insensitive = TRUE,
   extract_pattern = FALSE,
   pattern_position = c("before", "after"),
+  min_ntoken = NULL,
+  max_ntoken = NULL,
   use_docvars = TRUE,
   verbose = quanteda_options("verbose")
 )
@@ -35,6 +37,9 @@ exact matching. See \link{valuetype} for details.}
 on whether the pattern precedes the text (as with a tag) or follows the
 text (as with punctuation delimiters)}
 
+\item{min_ntoken, max_ntoken}{minimum or maximum sizes of segmented documents in
+number of tokens. See details.}
+
 \item{use_docvars}{if \code{TRUE}, repeat the docvar values for each
 segmented text; if \code{FALSE}, drop the docvars in the segmented corpus.
 Dropping the docvars might be useful in order to conserve space or if these
@@ -55,6 +60,18 @@ the tokenized texts into smaller document units, based on a regular pattern
 or a user-supplied annotation. While it normally makes more sense to do this
 at the corpus level (see \code{\link[=corpus_segment]{corpus_segment()}}), \code{tokens_segment}
 provides the option to perform this operation on tokens.
+}
+\details{
+If \code{min_ntoken} or \code{max_ntoken} are used, \code{pattern} is only detected within the
+range between them starting from the beginning of the documents or the end of
+previously matched tokens. This ensures that all but the last segments of
+documents are within desired lengths (the last segments can be shorter than
+\code{min_ntoken} as leftovers).
+
+When \code{extract_pattern = TRUE}, the matched tokens are excluded from \code{min_ntoken}
+and \code{max_ntoken} because they will not appear the resulting segments. Matched
+tokens are saved in \code{pattern} in the \link{docvars} instead, but its values are \code{NA}
+for the segments that reached \code{max_ntoken}.
 }
 \examples{
 txts <- "Fellow citizens, I am again called upon by the voice of my country to
