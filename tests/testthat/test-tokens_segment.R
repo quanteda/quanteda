@@ -198,6 +198,13 @@ test_that("min_ntoken and max_ntoken work", {
     expect_identical(
         ntoken(tokens_segment(toks, "[.!?]", valuetype = "regex",
                               pattern_position = "after",
+                              min_ntoken = 2, max_ntoken = 6)),
+        c(d1.1 = 6L, d1.2 = 6L, d1.3 = 3L, d2.1 = 5L, d2.2 = 5L)
+    )
+    
+    expect_identical(
+        ntoken(tokens_segment(toks, "[.!?]", valuetype = "regex",
+                              pattern_position = "after",
                               min_ntoken = 4)),
         c(d1.1 = 9L, d1.2 = 6L, d2.1 = 5L, d2.2 = 5L)
     )
@@ -325,3 +332,64 @@ test_that("min_ntoken and max_ntoken work", {
     )
     
 })
+
+test_that("min_ntoken works with extract_pattern", {
+    
+    toks <- tokens("a b c . d . e f .")
+    
+    # extract_pattern = FALSE
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = FALSE, min_ntoken = 1)),
+        c("text1.1" = 4L, "text1.2" = 2L, "text1.3" = 3L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = FALSE, min_ntoken = 2)),
+        c("text1.1" = 4L, "text1.2" = 5L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = FALSE, min_ntoken = 3)),
+        c("text1.1" = 4L, "text1.2" = 5L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = FALSE, min_ntoken = 4)),
+        c("text1.1" = 6L, "text1.2" = 3L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = FALSE, min_ntoken = 10)),
+        c("text1" = 9L)
+    )
+    
+    # extract_pattern = TRUE
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = TRUE, min_ntoken = 1)),
+        c("text1.1" = 3L, "text1.2" = 1L, "text1.3" = 2L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = TRUE, min_ntoken = 2)),
+        c("text1.1" = 3L, "text1.2" = 4L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = TRUE, min_ntoken = 3)),
+        c("text1.1" = 3L, "text1.2" = 5L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = TRUE, min_ntoken = 4)),
+        c("text1.1" = 5L, "text1.2" = 3L)
+    )
+    expect_identical(
+        ntoken(tokens_segment(toks, ".", valuetype = "fixed", pattern_position = "after",
+                              extract_pattern = TRUE, min_ntoken = 10)),
+        c("text1" = 9L)
+    )
+})
+    
+    
